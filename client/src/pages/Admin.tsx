@@ -11,8 +11,9 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Users, Bot, CreditCard, LogOut, Settings, Eye, EyeOff, 
   CheckCircle, XCircle, Clock, AlertCircle, Shield, Database, 
-  Server, Zap, Code
+  Server, Zap, Code, Trash2
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import type { User, Bot as BotType, Payment } from "@shared/schema";
 
 export default function Admin() {
@@ -50,6 +51,16 @@ export default function Admin() {
     enabled: isVerified,
   });
 
+  const { data: botsV1 } = useQuery<BotType[]>({
+    queryKey: ["/api/admin/bots/v1"],
+    enabled: isVerified,
+  });
+
+  const { data: botsV2 } = useQuery<BotType[]>({
+    queryKey: ["/api/admin/bots/v2"],
+    enabled: isVerified,
+  });
+
   const { data: pendingPayments } = useQuery<Payment[]>({
     queryKey: ["/api/admin/payments/pending"],
     enabled: isVerified,
@@ -82,6 +93,60 @@ export default function Admin() {
     onSuccess: () => {
       toast({ title: "User di-lock" });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+    },
+  });
+
+  const deleteBotAdminMutation = useMutation({
+    mutationFn: async (botId: string) => {
+      return await apiRequest("DELETE", `/api/admin/bots/${botId}`, {});
+    },
+    onSuccess: () => {
+      toast({ title: "Bot dihapus" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots/v1"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots/v2"] });
+    },
+  });
+
+  const activateV1BotMutation = useMutation({
+    mutationFn: async (data: { telegramId: string; token: string }) => {
+      return await apiRequest("POST", "/api/admin/bots/activate-v1", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Bot V1 berhasil diaktifkan" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots/v1"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const activateV2Option1Mutation = useMutation({
+    mutationFn: async (data: { userId: string; token: string; telegramId: string }) => {
+      return await apiRequest("POST", "/api/admin/bots/activate-v2/option1", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Bot V2 (Opsi 1) berhasil diaktifkan" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots/v2"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const activateV2Option2Mutation = useMutation({
+    mutationFn: async (data: { token: string; telegramId: string }) => {
+      return await apiRequest("POST", "/api/admin/bots/activate-v2/option2", data);
+    },
+    onSuccess: () => {
+      toast({ title: "Bot V2 (Opsi 2) berhasil diaktifkan" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/bots/v2"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
     },
   });
 
@@ -188,10 +253,166 @@ export default function Admin() {
           <Tabs defaultValue="payments" className="space-y-6">
             <TabsList className="glass border border-white/10">
               <TabsTrigger value="payments" data-testid="tab-payments">Validasi QRIS</TabsTrigger>
+              <TabsTrigger value="bot-activate" data-testid="tab-bot-activate">Aktifkan Bot</TabsTrigger>
               <TabsTrigger value="users" data-testid="tab-users">User Management</TabsTrigger>
-              <TabsTrigger value="bots" data-testid="tab-bots">Semua Bot</TabsTrigger>
+              <TabsTrigger value="bots-all" data-testid="tab-bots-all">Semua Bot</TabsTrigger>
+              <TabsTrigger value="bots-v1" data-testid="tab-bots-v1">Bot V1</TabsTrigger>
+              <TabsTrigger value="bots-v2" data-testid="tab-bots-v2">Bot V2</TabsTrigger>
               <TabsTrigger value="security" data-testid="tab-security">Keamanan</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="bot-activate">
+              <div className="space-y-6">
+                <Card className="glass neon-border">
+                  <CardHeader>
+                    <CardTitle>Aktifkan Bot V1 (NodeJS)</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-2">Masukan ID Telegram & Bot Token</p>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">ID Telegram</label>
+                        <Input 
+                          id="v1-telegram" 
+                          placeholder="Contoh: 123456789"
+                          className="glass"
+                          data-testid="input-v1-telegram"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Bot Token</label>
+                        <Input 
+                          id="v1-token" 
+                          type="password"
+                          placeholder="Contoh: 123456:ABC-DEF..."
+                          className="glass"
+                          data-testid="input-v1-token"
+                        />
+                      </div>
+                      <Button
+                        onClick={() => {
+                          const telegramId = (document.getElementById("v1-telegram") as HTMLInputElement).value;
+                          const token = (document.getElementById("v1-token") as HTMLInputElement).value;
+                          if (telegramId && token) {
+                            activateV1BotMutation.mutate({ telegramId, token });
+                            (document.getElementById("v1-telegram") as HTMLInputElement).value = "";
+                            (document.getElementById("v1-token") as HTMLInputElement).value = "";
+                          }
+                        }}
+                        className="w-full bg-gradient-to-r from-purple-600 to-cyan-600"
+                        disabled={activateV1BotMutation.isPending}
+                        data-testid="button-activate-v1"
+                      >
+                        {activateV1BotMutation.isPending ? "Mengaktifkan..." : "Aktifkan Bot V1"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="glass neon-border">
+                  <CardHeader>
+                    <CardTitle>Aktifkan Bot V2 (Python) - Opsi 1</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-2">Admin tentukan User → Auto aktif (User status tetap FREE)</p>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">ID User (dari DB)</label>
+                        <Input 
+                          id="v2op1-userid" 
+                          placeholder="Contoh: 550e8400-e29b-41d4-a716-446655440000"
+                          className="glass"
+                          data-testid="input-v2op1-userid"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Bot Token</label>
+                        <Input 
+                          id="v2op1-token" 
+                          type="password"
+                          placeholder="Contoh: 123456:ABC-DEF..."
+                          className="glass"
+                          data-testid="input-v2op1-token"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">ID Telegram</label>
+                        <Input 
+                          id="v2op1-telegram" 
+                          placeholder="Contoh: 123456789"
+                          className="glass"
+                          data-testid="input-v2op1-telegram"
+                        />
+                      </div>
+                      <Button
+                        onClick={() => {
+                          const userId = (document.getElementById("v2op1-userid") as HTMLInputElement).value;
+                          const token = (document.getElementById("v2op1-token") as HTMLInputElement).value;
+                          const telegramId = (document.getElementById("v2op1-telegram") as HTMLInputElement).value;
+                          if (userId && token && telegramId) {
+                            activateV2Option1Mutation.mutate({ userId, token, telegramId });
+                            (document.getElementById("v2op1-userid") as HTMLInputElement).value = "";
+                            (document.getElementById("v2op1-token") as HTMLInputElement).value = "";
+                            (document.getElementById("v2op1-telegram") as HTMLInputElement).value = "";
+                          }
+                        }}
+                        className="w-full bg-gradient-to-r from-purple-600 to-cyan-600"
+                        disabled={activateV2Option1Mutation.isPending}
+                        data-testid="button-activate-v2op1"
+                      >
+                        {activateV2Option1Mutation.isPending ? "Mengaktifkan..." : "Aktifkan Bot V2 (Opsi 1)"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="glass neon-border">
+                  <CardHeader>
+                    <CardTitle>Aktifkan Bot V2 (Python) - Opsi 2</CardTitle>
+                    <p className="text-sm text-muted-foreground mt-2">Admin masukan Bot Token & ID Telegram saja</p>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">Bot Token</label>
+                        <Input 
+                          id="v2op2-token" 
+                          type="password"
+                          placeholder="Contoh: 123456:ABC-DEF..."
+                          className="glass"
+                          data-testid="input-v2op2-token"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-1 block">ID Telegram</label>
+                        <Input 
+                          id="v2op2-telegram" 
+                          placeholder="Contoh: 123456789"
+                          className="glass"
+                          data-testid="input-v2op2-telegram"
+                        />
+                      </div>
+                      <Button
+                        onClick={() => {
+                          const token = (document.getElementById("v2op2-token") as HTMLInputElement).value;
+                          const telegramId = (document.getElementById("v2op2-telegram") as HTMLInputElement).value;
+                          if (token && telegramId) {
+                            activateV2Option2Mutation.mutate({ token, telegramId });
+                            (document.getElementById("v2op2-token") as HTMLInputElement).value = "";
+                            (document.getElementById("v2op2-telegram") as HTMLInputElement).value = "";
+                          }
+                        }}
+                        className="w-full bg-gradient-to-r from-purple-600 to-cyan-600"
+                        disabled={activateV2Option2Mutation.isPending}
+                        data-testid="button-activate-v2op2"
+                      >
+                        {activateV2Option2Mutation.isPending ? "Mengaktifkan..." : "Aktifkan Bot V2 (Opsi 2)"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
 
             <TabsContent value="payments">
               <Card className="glass neon-border">
@@ -269,15 +490,56 @@ export default function Admin() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="bots">
+            <TabsContent value="bots-all">
               <Card className="glass neon-border">
                 <CardHeader>
-                  <CardTitle>Monitoring Bot</CardTitle>
+                  <CardTitle>Semua Bot</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {allBots && allBots.length > 0 ? (
                     <div className="space-y-2 max-h-96 overflow-y-auto">
                       {allBots.map((bot) => (
+                        <div key={bot.id} className="p-3 border border-white/10 rounded-lg flex items-center justify-between text-sm">
+                          <div>
+                            <p className="font-medium">{bot.name}</p>
+                            <p className="text-xs text-muted-foreground">User: {bot.userId?.slice(0, 8)} | Version: {bot.version?.toUpperCase()}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className={
+                              bot.status === "online" ? "bg-green-500/20 text-green-300" :
+                              bot.status === "offline" ? "bg-gray-500/20 text-gray-300" :
+                              "bg-red-500/20 text-red-300"
+                            }>
+                              {bot.status}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteBotAdminMutation.mutate(bot.id)}
+                              data-testid={`button-delete-bot-admin-${bot.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-8">Tidak ada bot</p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="bots-v1">
+              <Card className="glass neon-border">
+                <CardHeader>
+                  <CardTitle>Semua Bot V1 (NodeJS)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {botsV1 && botsV1.length > 0 ? (
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {botsV1.map((bot) => (
                         <div key={bot.id} className="p-3 border border-white/10 rounded-lg flex items-center justify-between text-sm">
                           <div>
                             <p className="font-medium">{bot.name}</p>
@@ -291,13 +553,61 @@ export default function Admin() {
                             }>
                               {bot.status}
                             </Badge>
-                            <Badge variant="outline">{bot.version}</Badge>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteBotAdminMutation.mutate(bot.id)}
+                              data-testid={`button-delete-v1-bot-${bot.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-muted-foreground py-8">Tidak ada bot</p>
+                    <p className="text-center text-muted-foreground py-8">Tidak ada bot V1</p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="bots-v2">
+              <Card className="glass neon-border">
+                <CardHeader>
+                  <CardTitle>Semua Bot V2 (Python)</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {botsV2 && botsV2.length > 0 ? (
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {botsV2.map((bot) => (
+                        <div key={bot.id} className="p-3 border border-white/10 rounded-lg flex items-center justify-between text-sm">
+                          <div>
+                            <p className="font-medium">{bot.name}</p>
+                            <p className="text-xs text-muted-foreground">User: {bot.userId?.slice(0, 8)}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className={
+                              bot.status === "online" ? "bg-green-500/20 text-green-300" :
+                              bot.status === "offline" ? "bg-gray-500/20 text-gray-300" :
+                              "bg-red-500/20 text-red-300"
+                            }>
+                              {bot.status}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteBotAdminMutation.mutate(bot.id)}
+                              data-testid={`button-delete-v2-bot-${bot.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-8">Tidak ada bot V2</p>
                   )}
                 </CardContent>
               </Card>

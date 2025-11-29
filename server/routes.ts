@@ -354,6 +354,269 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // Filter V1 bots only
+  app.get('/api/admin/bots/v1', async (req, res) => {
+    try {
+      const bots = await storage.getAllBots();
+      const v1Bots = bots.filter(b => b.version === "v1");
+      res.json(v1Bots);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch V1 bots" });
+    }
+  });
+
+  // Filter V2 bots only
+  app.get('/api/admin/bots/v2', async (req, res) => {
+    try {
+      const bots = await storage.getAllBots();
+      const v2Bots = bots.filter(b => b.version === "v2");
+      res.json(v2Bots);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch V2 bots" });
+    }
+  });
+
+  // Validate Telegram ID and Bot Token
+  function validateTelegramId(id: string): boolean {
+    return /^\d{6,}$/.test(id);
+  }
+
+  // Admin activate V1 bot (Telegram ID + Bot Token)
+  app.post('/api/admin/bots/activate-v1', async (req, res) => {
+    try {
+      const { telegramId, token } = req.body;
+
+      // Validate inputs
+      if (!validateTelegramId(telegramId)) {
+        return res.status(400).json({ message: "Invalid Telegram ID format. Must be numeric (6+ digits)" });
+      }
+
+      if (!validateBotToken(token)) {
+        return res.status(400).json({ message: "Invalid bot token format. Should be: 123456:ABC-DEF..." });
+      }
+
+      // Find or create user by telegram ID
+      let users = await storage.getAllUsers();
+      let user = users.find(u => u.telegramId === telegramId);
+
+      if (!user) {
+        // Create new user with telegram ID
+        user = await storage.upsertUser({
+          telegramId,
+          email: `telegram_${telegramId}@kifzldev.local`,
+          role: "user",
+          isPremium: false,
+          botLimit: 5,
+        });
+      }
+
+      // Create bot with V1 version
+      const bot = await storage.createBot({
+        userId: user.id,
+        name: `V1-Bot-${telegramId}`,
+        token,
+        version: "v1",
+        status: "offline",
+        cpuPriority: user.isPremium ? 2 : 1,
+      });
+
+      // Log action
+      await storage.createSecurityLog({
+        eventType: "admin_bot_created_v1",
+        userId: user.id,
+        ipAddress: "admin-panel",
+        userAgent: "admin-panel",
+        details: { botId: bot.id, telegramId, version: "v1" },
+      });
+
+      // Notify user
+      if (user.telegramId) {
+        await sendTelegramNotification({
+          userId: user.id,
+          chatId: user.telegramId,
+          type: "bot_created",
+          data: { botName: bot.name, version: "v1" },
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        bot,
+        user,
+        message: "Bot V1 berhasil diaktifkan",
+      });
+    } catch (error) {
+      console.error("Error activating V1 bot:", error);
+      res.status(500).json({ message: "Failed to activate V1 bot" });
+    }
+  });
+
+  // Admin activate V2 bot - Option 1 (User ID + Bot Token + Telegram ID)
+  app.post('/api/admin/bots/activate-v2/option1', async (req, res) => {
+    try {
+      const { userId, token, telegramId } = req.body;
+
+      // Validate inputs
+      if (!userId) {
+        return res.status(400).json({ message: "User ID required" });
+      }
+
+      if (!validateBotToken(token)) {
+        return res.status(400).json({ message: "Invalid bot token format" });
+      }
+
+      if (!validateTelegramId(telegramId)) {
+        return res.status(400).json({ message: "Invalid Telegram ID format" });
+      }
+
+      // Get user
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Create V2 bot (user status tetap FREE, hanya bot yang aktif)
+      const bot = await storage.createBot({
+        userId: user.id,
+        name: `V2-Bot-${telegramId}`,
+        token,
+        version: "v2",
+        status: "offline",
+        cpuPriority: user.isPremium ? 2 : 1,
+      });
+
+      // Update user telegram ID if not set
+      if (!user.telegramId) {
+        await storage.updateUser(user.id, { telegramId });
+      }
+
+      // Log action
+      await storage.createSecurityLog({
+        eventType: "admin_bot_created_v2_option1",
+        userId: user.id,
+        ipAddress: "admin-panel",
+        userAgent: "admin-panel",
+        details: { botId: bot.id, telegramId, version: "v2", userStatus: "FREE" },
+      });
+
+      // Notify user
+      if (user.telegramId || telegramId) {
+        await sendTelegramNotification({
+          userId: user.id,
+          chatId: user.telegramId || telegramId,
+          type: "bot_created",
+          data: { botName: bot.name, version: "v2" },
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        bot,
+        user,
+        message: "Bot V2 berhasil diaktifkan (User status tetap FREE)",
+      });
+    } catch (error) {
+      console.error("Error activating V2 bot (option 1):", error);
+      res.status(500).json({ message: "Failed to activate V2 bot" });
+    }
+  });
+
+  // Admin activate V2 bot - Option 2 (Bot Token + Telegram ID only)
+  app.post('/api/admin/bots/activate-v2/option2', async (req, res) => {
+    try {
+      const { token, telegramId } = req.body;
+
+      // Validate inputs
+      if (!validateBotToken(token)) {
+        return res.status(400).json({ message: "Invalid bot token format" });
+      }
+
+      if (!validateTelegramId(telegramId)) {
+        return res.status(400).json({ message: "Invalid Telegram ID format" });
+      }
+
+      // Find or create user by telegram ID
+      let users = await storage.getAllUsers();
+      let user = users.find(u => u.telegramId === telegramId);
+
+      if (!user) {
+        // Create new user with telegram ID
+        user = await storage.upsertUser({
+          telegramId,
+          email: `telegram_${telegramId}@kifzldev.local`,
+          role: "user",
+          isPremium: false,
+          botLimit: 5,
+        });
+      }
+
+      // Create V2 bot
+      const bot = await storage.createBot({
+        userId: user.id,
+        name: `V2-Bot-${telegramId}`,
+        token,
+        version: "v2",
+        status: "offline",
+        cpuPriority: user.isPremium ? 2 : 1,
+      });
+
+      // Log action
+      await storage.createSecurityLog({
+        eventType: "admin_bot_created_v2_option2",
+        userId: user.id,
+        ipAddress: "admin-panel",
+        userAgent: "admin-panel",
+        details: { botId: bot.id, telegramId, version: "v2" },
+      });
+
+      // Notify user
+      if (user.telegramId) {
+        await sendTelegramNotification({
+          userId: user.id,
+          chatId: user.telegramId,
+          type: "bot_created",
+          data: { botName: bot.name, version: "v2" },
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        bot,
+        user,
+        message: "Bot V2 berhasil diaktifkan",
+      });
+    } catch (error) {
+      console.error("Error activating V2 bot (option 2):", error);
+      res.status(500).json({ message: "Failed to activate V2 bot" });
+    }
+  });
+
+  // Admin delete bot
+  app.delete('/api/admin/bots/:id', async (req, res) => {
+    try {
+      const bot = await storage.getBot(req.params.id);
+      if (!bot) {
+        return res.status(404).json({ message: "Bot not found" });
+      }
+
+      await storage.deleteBot(req.params.id);
+
+      // Log action
+      await storage.createSecurityLog({
+        eventType: "admin_bot_deleted",
+        userId: bot.userId,
+        ipAddress: "admin-panel",
+        userAgent: "admin-panel",
+        details: { botId: bot.id, botName: bot.name, version: bot.version },
+      });
+
+      res.json({ success: true, message: "Bot deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting bot:", error);
+      res.status(500).json({ message: "Failed to delete bot" });
+    }
+  });
+
   app.get('/api/admin/payments/pending', async (req, res) => {
     try {
       const payments = await storage.getPendingPayments();
