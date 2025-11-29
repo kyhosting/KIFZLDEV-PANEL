@@ -1,23 +1,20 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { MoreVertical, X, LogIn, Info, BookOpen, Sparkles, FileText, Code, Shield, Lock, FileCheck, HelpCircle, MessageCircle, History, Settings, ArrowLeft, Zap } from "lucide-react";
+import { MoreVertical, X, LogIn, LayoutDashboard, Activity, Users, HardDrive, Shield, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 
-const menuItems = [
+const authenticatedMenuItems = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Bot Manager", href: "/bot-manager", icon: Zap },
+  { label: "Monitoring", href: "/monitoring/demo", icon: Activity },
+  { label: "Reseller", href: "/reseller", icon: Users },
+  { label: "Backups", href: "/backups", icon: HardDrive },
+  { label: "Admin Panel", href: "/kifzldev", icon: Shield },
+];
+
+const unauthenticatedMenuItems = [
   { label: "Login", href: "/api/login", icon: LogIn, external: true },
-  { label: "Tentang Kami", href: "/tentang", icon: Info },
-  { label: "Panduan Pengguna", href: "/panduan", icon: BookOpen },
-  { label: "Fitur Platform", href: "/fitur", icon: Sparkles },
-  { label: "Dokumentasi", href: "/dokumentasi", icon: FileText },
-  { label: "Developer API", href: "/developer", icon: Code },
-  { label: "Keamanan Sistem", href: "/keamanan", icon: Shield },
-  { label: "Privasi", href: "/privasi", icon: Lock },
-  { label: "Kebijakan Layanan", href: "/kebijakan", icon: FileCheck },
-  { label: "FAQ", href: "/faq", icon: HelpCircle },
-  { label: "Kontak Support", href: "/kontak", icon: MessageCircle },
-  { label: "Changelog", href: "/changelog", icon: History },
-  { label: "Harga", href: "/pricing", icon: Zap },
 ];
 
 export function Header() {
@@ -33,6 +30,8 @@ export function Header() {
     }
     setIsMenuOpen(false);
   };
+
+  const menuItems = isAuthenticated ? authenticatedMenuItems : unauthenticatedMenuItems;
 
   return (
     <>
@@ -93,9 +92,11 @@ export function Header() {
           <div className="fixed top-16 md:top-20 right-4 z-50 w-80 glass-card rounded-2xl shadow-2xl animate-slide-down-menu border border-purple-500/20 hover:border-purple-500/40 transition-colors" data-testid="dropdown-menu">
             <div className="p-3 max-h-[calc(100vh-120px)] overflow-y-auto scrollbar-hide">
               <div className="px-4 py-3 mb-2">
-                <h3 className="text-xs font-display font-bold text-purple-400 uppercase tracking-wider">Menu Utama</h3>
+                <h3 className="text-xs font-display font-bold text-purple-400 uppercase tracking-wider">
+                  {isAuthenticated ? "Fitur" : "Menu"}
+                </h3>
               </div>
-              {menuItems.slice(0, 5).map((item, index) => (
+              {menuItems.map((item, index) => (
                 <button
                   key={item.href}
                   onClick={() => handleMenuClick(item.href, item.external)}
@@ -106,52 +107,6 @@ export function Header() {
                   <span>{item.label}</span>
                 </button>
               ))}
-              
-              <div className="my-3 border-t border-white/10" />
-              <div className="px-4 py-3 mb-2">
-                <h3 className="text-xs font-display font-bold text-cyan-400 uppercase tracking-wider">Dokumentasi</h3>
-              </div>
-              {menuItems.slice(5, 10).map((item, index) => (
-                <button
-                  key={item.href}
-                  onClick={() => handleMenuClick(item.href, item.external)}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/80 hover:bg-white/10 hover:text-foreground transition-all duration-200 group"
-                  data-testid={`menu-item-${index + 5}`}
-                >
-                  <item.icon className="w-4 h-4 text-cyan-400/70 group-hover:text-cyan-400 transition-colors" />
-                  <span>{item.label}</span>
-                </button>
-              ))}
-              
-              <div className="my-3 border-t border-white/10" />
-              <div className="px-4 py-3 mb-2">
-                <h3 className="text-xs font-display font-bold text-purple-400 uppercase tracking-wider">Lainnya</h3>
-              </div>
-              {menuItems.slice(10).map((item, index) => (
-                <button
-                  key={item.href}
-                  onClick={() => handleMenuClick(item.href, item.external)}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/80 hover:bg-white/10 hover:text-foreground transition-all duration-200 group"
-                  data-testid={`menu-item-${index + 10}`}
-                >
-                  <item.icon className="w-4 h-4 text-purple-400/70 group-hover:text-purple-400 transition-colors" />
-                  <span>{item.label}</span>
-                </button>
-              ))}
-              
-              {isAuthenticated && (
-                <>
-                  <div className="my-3 border-t border-white/10" />
-                  <button
-                    onClick={() => handleMenuClick("/dashboard")}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/90 hover:bg-purple-500/20 hover:text-foreground transition-all duration-200 group bg-purple-500/10"
-                    data-testid="menu-item-dashboard"
-                  >
-                    <Settings className="w-4 h-4 text-purple-400 group-hover:text-purple-300 transition-colors" />
-                    Dashboard
-                  </button>
-                </>
-              )}
             </div>
           </div>
         </>
