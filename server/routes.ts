@@ -226,4 +226,82 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(500).json({ message: "Failed to log event" });
     }
   });
+
+  // Admin routes
+  app.get('/api/admin/verify', (req, res) => {
+    // In production, implement proper admin verification
+    res.json({ verified: true });
+  });
+
+  app.get('/api/admin/stats', async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      const bots = await storage.getAllBots();
+      res.json({
+        totalUsers: users.length,
+        totalBots: bots.length,
+        premiumUsers: users.filter(u => u.isPremium).length,
+        botOnline: bots.filter(b => b.status === "online").length,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch stats" });
+    }
+  });
+
+  app.get('/api/admin/users', async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.get('/api/admin/bots', async (req, res) => {
+    try {
+      const bots = await storage.getAllBots();
+      res.json(bots);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bots" });
+    }
+  });
+
+  app.get('/api/admin/payments/pending', async (req, res) => {
+    try {
+      const payments = await storage.getPendingPayments();
+      res.json(payments);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch payments" });
+    }
+  });
+
+  app.patch('/api/admin/payments/:id', async (req, res) => {
+    try {
+      const payment = await storage.updatePayment(req.params.id, {
+        status: req.body.status,
+        processedAt: new Date(),
+      });
+      
+      if (payment && payment.status === "approved") {
+        // Update user premium status
+        await storage.updateUser(payment.userId, {
+          isPremium: true,
+          premiumExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        });
+      }
+      
+      res.json(payment);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update payment" });
+    }
+  });
+
+  app.patch('/api/admin/users/:id', async (req, res) => {
+    try {
+      const user = await storage.updateUser(req.params.id, req.body);
+      res.json(user);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
 }
