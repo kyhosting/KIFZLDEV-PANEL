@@ -1,0 +1,52 @@
+❌ ERROR: tsx: not found
+✅ SOLUTION: Re-install WITH dev dependencies
+
+================================================================================
+MASALAH
+================================================================================
+
+npm install --omit=dev
+
+Ini MENGHAPUS dev dependencies (termasuk tsx)
+Tapi tsx DIBUTUHKAN untuk menjalankan server
+
+================================================================================
+FIX - Re-install dengan semua dependencies
+================================================================================
+
+Di terminal, ketik:
+
+npm cache clean --force
+
+npm install
+
+(Tanpa --omit=dev)
+
+Tunggu 2-3 menit sampai selesai.
+
+================================================================================
+Sekarang jalankan server:
+================================================================================
+
+./start-server.sh
+
+HARUS muncul:
+  🚀 Starting server at ...
+  > rest-express@1.0.0 dev
+  > NODE_ENV=development tsx server/index.ts
+  
+  serving on port 5000
+
+Kalau keluar itu = SUCCESS! ✓
+
+================================================================================
+ALTERNATIVE: Compile untuk production
+================================================================================
+
+Jika ingin lebih minimal, bisa:
+
+npm run build
+
+Tapi untuk Termux backup, cukup npm install semua dependencies.
+
+================================================================================

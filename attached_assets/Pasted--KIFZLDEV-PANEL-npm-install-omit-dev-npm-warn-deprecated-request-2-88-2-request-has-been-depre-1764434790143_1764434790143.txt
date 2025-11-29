@@ -1,0 +1,120 @@
+~/KIFZLDEV-PANEL $ npm install --omit=dev
+npm warn deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated har-validator@5.1.5: this library is no longer supported
+npm warn deprecated uuid@3.4.0: Please upgrade  to version 7 or higher.  Older versions may use Math.random() in certain circumstances, which is known to be problematic.  See https://v8.dev/blog/math-random for details.
+
+> es5-ext@0.10.64 postinstall
+> node -e "try{require('./_postinstall')}catch(e){}" || exit 0
+
+
+added 576 packages, and audited 577 packages in 1m
+
+136 packages are looking for funding
+  run `npm fund` for details
+
+10 vulnerabilities (3 low, 4 moderate, 1 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+~/KIFZLDEV-PANEL $ cat > start-server.sh << 'EOF'
+#!/bin/bash
+while true; do
+  echo "🚀 Starting server at $(date)"
+  npm run dev
+  echo "⚠️ Crashed - restarting..."
+  sleep 5
+done
+EOF
+
+chmod +x start-server.sh
+~/KIFZLDEV-PANEL $ ls
+BOT_SETUP_GUIDE.md          design_guidelines.md  postcss.config.js  start-server.sh
+TERMUX_DEPLOYMENT_GUIDE.md  drizzle.config.ts     pyproject.toml     tailwind.config.ts
+attached_assets             main.py               replit.md          termux-deploy.sh
+bot.pid                     node_modules          script             tsconfig.json
+client                      package-lock.json     server             uv.lock
+components.json             package.json          shared             vite.config.ts
+~/KIFZLDEV-PANEL $ ./start-server.sh
+🚀 Starting server at Sat Nov 29 23:42:44 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:42:50 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:42:56 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:43:02 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:43:09 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:44:59 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:45:05 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:45:11 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:45:17 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:45:23 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:45:29 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+sh: 1: tsx: not found
+⚠️ Crashed
