@@ -5,7 +5,8 @@ import { join } from "path";
 import { storage } from "./storage";
 import { sendTelegramNotification } from "./telegram";
 
-const BOTS_DIR = "/tmp/kifzldev-bots";
+// Use local bots directory for Termux compatibility (avoid /tmp permission issues)
+const BOTS_DIR = join(process.cwd(), "bots");
 const CALLBACK_INTERVAL = 5000; // 5 seconds
 
 interface BotProcessInfo {

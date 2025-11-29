@@ -65,6 +65,12 @@ async function upsertUser(claims: any) {
 }
 
 export async function setupAuth(app: Express) {
+  // Skip Replit auth if disabled (for Termux backup server)
+  if (process.env.REPLIT_AUTH_ENABLED === "false") {
+    console.log("✓ Replit Auth disabled for backup server mode");
+    return;
+  }
+
   app.set("trust proxy", 1);
   app.use(getSession());
   app.use(passport.initialize());

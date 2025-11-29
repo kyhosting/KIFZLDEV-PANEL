@@ -1,0 +1,53 @@
+~/KIFZLDEV-PANEL $ cat > start-server.sh << 'EOF'
+#!/bin/bash
+
+# Load .env file
+if [ -f .env ]; then
+  export $(cat .env | grep -v '^#' | xargs)
+fi
+
+while true; do
+  echo "🚀 Starting server at $(date)"
+  npm run dev
+  echo "⚠️ Crashed - restarting..."
+  sleep 5
+done
+EOF
+
+chmod +x start-server.sh
+~/KIFZLDEV-PANEL $ ./start-server.sh
+🚀 Starting server at Sun Nov 30 00:05:22 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+Failed to initialize bot engine: Error: EACCES: permission denied, mkdir '/tmp/kifzldev-bots'
+    at mkdirSync (node:fs:1349:26)
+    at initializeBotEngine (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/botEngine.ts:23:7)
+    at registerRoutes (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/routes.ts:43:9)
+    at <anonymous> (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/index.ts:65:9)
+    at <anonymous> (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/index.ts:100:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -13,
+  code: 'EACCES',
+  syscall: 'mkdir',
+  path: '/tmp/kifzldev-bots'
+}
+file:///data/data/com.termux/files/home/KIFZLDEV-PANEL/node_modules/openid-client/build/index.js:89
+    const err = new TypeError(message, { cause });
+                ^
+
+TypeError: "clientId" must be a non-empty string
+    at CodedTypeError (/data/data/com.termux/files/home/KIFZLDEV-PANEL/node_modules/openid-client/src/index.ts:839:15)
+    at new Configuration (/data/data/com.termux/files/home/KIFZLDEV-PANEL/node_modules/openid-client/src/index.ts:1849:13)
+    at Module.discovery (/data/data/com.termux/files/home/KIFZLDEV-PANEL/node_modules/openid-client/src/index.ts:1281:20)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async memoize.maxAge (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/replitAuth.ts:13:12)
+    at async setupAuth (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/replitAuth.ts:73:18)
+    at async registerRoutes (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/routes.ts:46:3)
+    at async <anonymous> (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/index.ts:65:3) {
+  code: 'ERR_INVALID_ARG_TYPE',
+  [cause]: undefined
+}
