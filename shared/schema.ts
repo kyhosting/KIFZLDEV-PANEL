@@ -101,11 +101,51 @@ export const contactSubmissions = pgTable("contact_submissions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Affiliates/Resellers table
+export const affiliates = pgTable("affiliates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  referralCode: varchar("referral_code").notNull().unique(),
+  commissionRate: integer("commission_rate").default(10), // percentage
+  totalCommission: integer("total_commission").default(0),
+  totalReferrals: integer("total_referrals").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Bot metrics for real-time monitoring
+export const botMetrics = pgTable("bot_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  botId: varchar("bot_id").notNull().references(() => bots.id),
+  cpuUsage: integer("cpu_usage").default(0), // percentage
+  memoryUsage: integer("memory_usage").default(0), // MB
+  responseTime: integer("response_time").default(0), // ms
+  requestsPerMinute: integer("requests_per_minute").default(0),
+  errorCount: integer("error_count").default(0),
+  uptime: integer("uptime").default(0), // seconds
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Backup configurations
+export const backups = pgTable("backups", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  botId: varchar("bot_id").references(() => bots.id),
+  backupType: varchar("backup_type"), // config, database, full
+  backupUrl: text("backup_url"),
+  backupSize: integer("backup_size"), // bytes
+  status: varchar("status").default("pending"), // pending, completed, failed
+  restoredAt: timestamp("restored_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   bots: many(bots),
   payments: many(payments),
   messages: many(adminMessages),
+  affiliates: many(affiliates),
+  backups: many(backups),
 }));
 
 export const botsRelations = relations(bots, ({ one }) => ({
@@ -126,6 +166,31 @@ export const adminMessagesRelations = relations(adminMessages, ({ one }) => ({
   user: one(users, {
     fields: [adminMessages.userId],
     references: [users.id],
+  }),
+}));
+
+export const affiliatesRelations = relations(affiliates, ({ one }) => ({
+  user: one(users, {
+    fields: [affiliates.userId],
+    references: [users.id],
+  }),
+}));
+
+export const botMetricsRelations = relations(botMetrics, ({ one }) => ({
+  bot: one(bots, {
+    fields: [botMetrics.botId],
+    references: [bots.id],
+  }),
+}));
+
+export const backupsRelations = relations(backups, ({ one }) => ({
+  user: one(users, {
+    fields: [backups.userId],
+    references: [users.id],
+  }),
+  bot: one(bots, {
+    fields: [backups.botId],
+    references: [bots.id],
   }),
 }));
 
@@ -162,6 +227,21 @@ export const insertContactSubmissionSchema = createInsertSchema(contactSubmissio
   createdAt: true,
 });
 
+export const insertAffiliateSchema = createInsertSchema(affiliates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBotMetricsSchema = createInsertSchema(botMetrics).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertBackupSchema = createInsertSchema(backups).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type UpsertUser = typeof users.$inferInsert;
@@ -181,3 +261,12 @@ export type InsertAdminMessage = z.infer<typeof insertAdminMessageSchema>;
 
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+
+export type Affiliate = typeof affiliates.$inferSelect;
+export type InsertAffiliate = z.infer<typeof insertAffiliateSchema>;
+
+export type BotMetric = typeof botMetrics.$inferSelect;
+export type InsertBotMetric = z.infer<typeof insertBotMetricsSchema>;
+
+export type Backup = typeof backups.$inferSelect;
+export type InsertBackup = z.infer<typeof insertBackupSchema>;
