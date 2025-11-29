@@ -18,23 +18,66 @@ import type { User, Bot as BotType, Payment } from "@shared/schema";
 
 export default function Admin() {
   const { toast } = useToast();
-  const [userPassword, setUserPassword] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
   const [isVerified, setIsVerified] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Check admin access
+  // Check admin access on mount
   useEffect(() => {
     const checkAdmin = async () => {
       try {
         const res = await fetch("/api/admin/verify");
-        if (!res.ok) {
-          window.location.href = "/";
+        if (res.ok) {
+          setIsVerified(true);
         }
       } catch (error) {
-        window.location.href = "/";
+        // Not verified, will show login form
       }
     };
     checkAdmin();
   }, []);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminPassword) {
+      toast({ title: "Masukkan password admin", variant: "destructive" });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ password: adminPassword }),
+      });
+
+      if (res.ok) {
+        setIsVerified(true);
+        setAdminPassword("");
+        toast({ title: "Login admin berhasil!" });
+      } else {
+        const data = await res.json();
+        toast({ title: "Password admin salah!", variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: "Error login admin", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAdminLogout = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+      setIsVerified(false);
+      setAdminPassword("");
+      toast({ title: "Logout admin berhasil" });
+    } catch (error) {
+      toast({ title: "Error logout", variant: "destructive" });
+    }
+  };
 
   const { data: stats } = useQuery({
     queryKey: ["/api/admin/stats"],

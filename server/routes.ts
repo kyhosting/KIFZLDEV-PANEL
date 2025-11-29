@@ -8,6 +8,36 @@ import { sendTelegramNotification } from "./telegram";
 import { checkRateLimit, generateOTP, clearRateLimit, getRateLimitRemaining, triggerLockdown, validateBotToken } from "./security";
 import { initializeBotEngine, startBot, stopBot, restartBot } from "./botEngine";
 
+// Admin password verification
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const adminSessions = new Map<string, { expiresAt: number }>();
+
+function verifyAdminPassword(password: string): boolean {
+  return password === ADMIN_PASSWORD && ADMIN_PASSWORD.length > 0;
+}
+
+function generateAdminToken(): string {
+  const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  adminSessions.set(token, { expiresAt: Date.now() + 8 * 60 * 60 * 1000 }); // 8 hours
+  return token;
+}
+
+function verifyAdminToken(token: string): boolean {
+  const session = adminSessions.get(token);
+  if (!session) return false;
+  if (Date.now() > session.expiresAt) {
+    adminSessions.delete(token);
+    return false;
+  }
+  return true;
+}
+
+function isAdmin(req: any): boolean {
+  const token = req.cookies?.adminToken;
+  if (!token) return false;
+  return verifyAdminToken(token);
+}
+
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Initialize bot engine
   await initializeBotEngine();
@@ -890,8 +920,53 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // Admin password login endpoint
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      const { password } = req.body;
+
+      if (!password) {
+        return res.status(400).json({ success: false, error: "Password required" });
+      }
+
+      if (verifyAdminPassword(password)) {
+        const token = generateAdminToken();
+        res.cookie('adminToken', token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'strict',
+          maxAge: 8 * 60 * 60 * 1000, // 8 hours
+        });
+
+        res.json({ success: true, message: "Admin login successful" });
+      } else {
+        res.status(401).json({ success: false, error: "Invalid admin password" });
+      }
+    } catch (error) {
+      res.status(500).json({ success: false, error: "Login failed" });
+    }
+  });
+
+  // Admin verify endpoint
+  app.get('/api/admin/verify', async (req, res) => {
+    if (isAdmin(req)) {
+      res.json({ success: true, isAdmin: true });
+    } else {
+      res.status(401).json({ success: false, isAdmin: false });
+    }
+  });
+
+  // Admin logout endpoint
+  app.post('/api/admin/logout', async (req, res) => {
+    res.clearCookie('adminToken');
+    res.json({ success: true });
+  });
+
   // Security logs endpoint for admin
   app.get('/api/admin/security-logs', async (req, res) => {
+    if (!isAdmin(req)) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
     try {
       const logs = await storage.getSecurityLogs(200);
       res.json(logs);
