@@ -49,3 +49,8 @@ waitForPort = 5000
 
 [agent]
 integrations = ["javascript_log_in_with_replit:1.0.0", "javascript_database:1.0.0"]
+
+[userenv]
+
+[userenv.shared]
+TELEGRAM_BOT_TOKEN = "8504978808:AAF5zslLD68a4IQTF5Mfbcy8pc_IOU7Wulw"
