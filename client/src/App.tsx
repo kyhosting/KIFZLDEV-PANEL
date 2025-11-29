@@ -10,6 +10,9 @@ import Dashboard from "@/pages/Dashboard";
 import BotManager from "@/pages/BotManager";
 import PremiumUpgrade from "@/pages/PremiumUpgrade";
 import Admin from "@/pages/Admin";
+import Monitoring from "@/pages/Monitoring";
+import Reseller from "@/pages/Reseller";
+import Backups from "@/pages/Backups";
 import About from "@/pages/About";
 import Guide from "@/pages/Guide";
 import Features from "@/pages/Features";
@@ -31,6 +34,9 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/bot-manager" component={BotManager} />
       <Route path="/upgrade-premium" component={PremiumUpgrade} />
+      <Route path="/monitoring/:botId" component={Monitoring} />
+      <Route path="/reseller" component={Reseller} />
+      <Route path="/backups" component={Backups} />
       <Route path="/kifzldev" component={Admin} />
       <Route path="/tentang" component={About} />
       <Route path="/panduan" component={Guide} />
