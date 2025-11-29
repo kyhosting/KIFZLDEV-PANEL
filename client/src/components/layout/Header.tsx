@@ -86,45 +86,72 @@ export function Header() {
       {isMenuOpen && (
         <>
           <div 
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm animate-fade-in"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm animate-fade-in-menu"
             onClick={() => setIsMenuOpen(false)}
             data-testid="menu-overlay"
           />
-          <div className="fixed top-16 md:top-20 right-4 z-50 w-72 glass-strong rounded-xl border border-white/10 shadow-2xl animate-scale-in" data-testid="dropdown-menu">
-            <div className="p-2 max-h-[calc(100vh-120px)] overflow-y-auto scrollbar-hide">
-              {menuItems.map((item, index) => (
+          <div className="fixed top-16 md:top-20 right-4 z-50 w-80 glass-card rounded-2xl shadow-2xl animate-slide-down-menu border border-purple-500/20 hover:border-purple-500/40 transition-colors" data-testid="dropdown-menu">
+            <div className="p-3 max-h-[calc(100vh-120px)] overflow-y-auto scrollbar-hide">
+              <div className="px-4 py-3 mb-2">
+                <h3 className="text-xs font-display font-bold text-purple-400 uppercase tracking-wider">Menu Utama</h3>
+              </div>
+              {menuItems.slice(0, 5).map((item, index) => (
                 <button
                   key={item.href}
                   onClick={() => handleMenuClick(item.href, item.external)}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-sm font-medium text-foreground/90 hover:bg-white/10 hover:text-foreground transition-colors"
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/90 hover:bg-white/10 hover:text-foreground transition-all duration-200 group"
                   data-testid={`menu-item-${index}`}
                 >
-                  <item.icon className="w-4 h-4 text-purple-400" />
-                  {item.label}
+                  <item.icon className="w-4 h-4 text-purple-400 group-hover:text-cyan-400 transition-colors" />
+                  <span>{item.label}</span>
                 </button>
               ))}
+              
+              <div className="my-3 border-t border-white/10" />
+              <div className="px-4 py-3 mb-2">
+                <h3 className="text-xs font-display font-bold text-cyan-400 uppercase tracking-wider">Dokumentasi</h3>
+              </div>
+              {menuItems.slice(5, 10).map((item, index) => (
+                <button
+                  key={item.href}
+                  onClick={() => handleMenuClick(item.href, item.external)}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/80 hover:bg-white/10 hover:text-foreground transition-all duration-200 group"
+                  data-testid={`menu-item-${index + 5}`}
+                >
+                  <item.icon className="w-4 h-4 text-cyan-400/70 group-hover:text-cyan-400 transition-colors" />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              
+              <div className="my-3 border-t border-white/10" />
+              <div className="px-4 py-3 mb-2">
+                <h3 className="text-xs font-display font-bold text-purple-400 uppercase tracking-wider">Lainnya</h3>
+              </div>
+              {menuItems.slice(10).map((item, index) => (
+                <button
+                  key={item.href}
+                  onClick={() => handleMenuClick(item.href, item.external)}
+                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/80 hover:bg-white/10 hover:text-foreground transition-all duration-200 group"
+                  data-testid={`menu-item-${index + 10}`}
+                >
+                  <item.icon className="w-4 h-4 text-purple-400/70 group-hover:text-purple-400 transition-colors" />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+              
               {isAuthenticated && (
                 <>
-                  <div className="my-2 border-t border-white/10" />
+                  <div className="my-3 border-t border-white/10" />
                   <button
                     onClick={() => handleMenuClick("/dashboard")}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-sm font-medium text-foreground/90 hover:bg-white/10 hover:text-foreground transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-medium text-foreground/90 hover:bg-purple-500/20 hover:text-foreground transition-all duration-200 group bg-purple-500/10"
                     data-testid="menu-item-dashboard"
                   >
-                    <Settings className="w-4 h-4 text-cyan-400" />
+                    <Settings className="w-4 h-4 text-purple-400 group-hover:text-purple-300 transition-colors" />
                     Dashboard
                   </button>
                 </>
               )}
-              <div className="my-2 border-t border-white/10" />
-              <button
-                onClick={() => setIsMenuOpen(false)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left text-sm font-medium text-muted-foreground hover:bg-white/10 hover:text-foreground transition-colors"
-                data-testid="menu-item-close"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Kembali
-              </button>
             </div>
           </div>
         </>
