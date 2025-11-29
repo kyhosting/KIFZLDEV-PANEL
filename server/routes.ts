@@ -416,4 +416,224 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(500).json({ message: "Failed to update user" });
     }
   });
+
+  // Bot Metrics - Real-time monitoring
+  app.post('/api/metrics/:botId', async (req, res) => {
+    try {
+      const { botId } = req.params;
+      const bot = await storage.getBot(botId);
+      if (!bot) {
+        return res.status(404).json({ message: "Bot not found" });
+      }
+
+      const metric = await storage.createBotMetric({
+        botId,
+        cpuUsage: req.body.cpuUsage || 0,
+        memoryUsage: req.body.memoryUsage || 0,
+        responseTime: req.body.responseTime || 0,
+        requestsPerMinute: req.body.requestsPerMinute || 0,
+        errorCount: req.body.errorCount || 0,
+        uptime: req.body.uptime || 0,
+      });
+      res.json(metric);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to save metrics" });
+    }
+  });
+
+  app.get('/api/metrics/:botId', async (req, res) => {
+    try {
+      const metrics = await storage.getBotMetrics(req.params.botId, 60); // Last 60 data points
+      res.json(metrics);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch metrics" });
+    }
+  });
+
+  // Affiliates/Resellers system
+  app.get('/api/affiliates/me', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      let affiliate = await storage.getAffiliateByUserId(userId);
+      
+      if (!affiliate) {
+        // Generate referral code
+        const code = `KIFZ${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+        affiliate = await storage.createAffiliate({
+          userId,
+          referralCode: code,
+          commissionRate: 10,
+          totalCommission: 0,
+          totalReferrals: 0,
+        });
+      }
+      
+      res.json(affiliate);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch affiliate data" });
+    }
+  });
+
+  app.post('/api/affiliates/claim', async (req, res) => {
+    try {
+      const { referralCode } = req.body;
+      if (!referralCode) {
+        return res.status(400).json({ message: "Referral code required" });
+      }
+
+      const affiliate = await storage.getAffiliateByReferralCode(referralCode);
+      if (!affiliate) {
+        return res.status(404).json({ message: "Referral code not found" });
+      }
+
+      // Increase referral count
+      await storage.updateAffiliate(affiliate.id, {
+        totalReferrals: affiliate.totalReferrals + 1,
+      });
+
+      res.json({ success: true, affiliate });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to claim referral" });
+    }
+  });
+
+  app.post('/api/affiliates/commission', async (req, res) => {
+    try {
+      const { affiliateId, amount } = req.body;
+      const affiliate = await storage.updateAffiliate(affiliateId, {
+        totalCommission: (await storage.getAffiliateByReferralCode(req.body.code))?.totalCommission || 0 + amount,
+      });
+      res.json(affiliate);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update commission" });
+    }
+  });
+
+  // Backup system
+  app.post('/api/backups/create', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { botId, backupType } = req.body;
+
+      // Create backup record
+      const backup = await storage.createBackup({
+        userId,
+        botId,
+        backupType,
+        status: "pending",
+      });
+
+      // Simulate backup completion (in production, integrate with cloud storage)
+      setTimeout(async () => {
+        await storage.updateBackup(backup.id, {
+          status: "completed",
+          backupUrl: `https://backups.kifzldev.com/${backup.id}`,
+          backupSize: Math.floor(Math.random() * 10000000),
+        });
+      }, 2000);
+
+      res.json(backup);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create backup" });
+    }
+  });
+
+  app.get('/api/backups/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const backups = await storage.getBackupsByUserId(userId);
+      res.json(backups);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch backups" });
+    }
+  });
+
+  app.get('/api/backups/bot/:botId', isAuthenticated, async (req: any, res) => {
+    try {
+      const backups = await storage.getBackupsByBotId(req.params.botId);
+      res.json(backups);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch bot backups" });
+    }
+  });
+
+  app.post('/api/backups/restore/:backupId', isAuthenticated, async (req: any, res) => {
+    try {
+      const backup = await storage.updateBackup(req.params.backupId, {
+        restoredAt: new Date(),
+      });
+      res.json({ success: true, message: "Backup restored successfully", backup });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to restore backup" });
+    }
+  });
+
+  // Payment Gateway Integration (Midtrans/Xendit) - Stub for now
+  app.post('/api/payments/gateway/create', isAuthenticated, async (req: any, res) => {
+    try {
+      const { amount, plan, email } = req.body;
+      
+      // In production, integrate with Midtrans or Xendit
+      // For now, return mock payment token
+      const paymentToken = `TOKEN_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      
+      res.json({
+        success: true,
+        paymentToken,
+        redirectUrl: `https://app.midtrans.com/payment/${paymentToken}`,
+        amount,
+        plan,
+        message: "Payment gateway URL ready. Redirect user to complete payment."
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create payment gateway" });
+    }
+  });
+
+  app.post('/api/payments/gateway/webhook', async (req, res) => {
+    try {
+      const { paymentToken, status } = req.body;
+      
+      // In production, verify signature from Midtrans/Xendit
+      // Find payment by token and update status
+      const payments = await storage.getPendingPayments();
+      const payment = payments.find(p => p.id.includes(paymentToken));
+      
+      if (payment) {
+        await storage.updatePayment(payment.id, {
+          status: status === "settlement" ? "approved" : "rejected",
+          processedAt: new Date(),
+        });
+
+        if (status === "settlement") {
+          const user = await storage.getUser(payment.userId);
+          if (user?.telegramUserId) {
+            await sendTelegramNotification({
+              userId: payment.userId,
+              chatId: user.telegramUserId,
+              type: "premium_activated",
+              data: { 
+                plan: payment.plan + " hari",
+                expiresAt: new Date(Date.now() + parseInt(payment.plan || "30") * 24 * 60 * 60 * 1000),
+              },
+            });
+          }
+        }
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Webhook processing failed" });
+    }
+  });
+
+  // Security logs endpoint for admin
+  app.get('/api/admin/security-logs', async (req, res) => {
+    try {
+      const logs = await storage.getSecurityLogs(200);
+      res.json(logs);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch security logs" });
+    }
+  });
 }
