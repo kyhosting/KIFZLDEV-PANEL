@@ -50,6 +50,13 @@ Professional Telegram bot hosting platform with futuristic neon theme (purple/cy
   - python-telegram-bot, vobject, python-dateutil, openpyxl
   - Template location: `/tmp/kifzldev-bots/v2-template`
 
+- **OTP Bot (Python FastAPI)**: Auto-send OTP without user chat init
+  - FastAPI, uvicorn, python-telegram-bot, httpx
+  - Full message system (success, error, maintenance, completion)
+  - Broadcast & maintenance mode endpoints
+  - Template location: `/tmp/kifzldev-bots/otp-template`
+  - Performance optimized with async/await
+
 ## 📁 Project Structure
 
 ```
@@ -178,6 +185,21 @@ root/
 - Quick task completion focus
 - Professional hosting platform feel
 
+## 🔐 OTP Bot Features (New)
+- **Auto-send OTP** - No user chat required, triggered by API
+- **Full Message Lifecycle**: Success → Error → Maintenance → Completion
+- **Message Types**:
+  - Success: otpSent, otpVerified, sessionValid
+  - Error: otpExpired, otpWrong, otpMaxAttempts, invalidFormat
+  - Maintenance: started, ended, scheduled
+  - Info: welcome, help, status
+  - Completion: processComplete, allStepsComplete
+- **Broadcast System** - Send messages to multiple users
+- **Maintenance Mode** - System-wide notifications
+- **Async Processing** - Non-blocking background tasks
+- **Session Management** - Track & cleanup user sessions
+- **Rate Limiting** - 3 attempts max, auto-cleanup after 5 min
+
 ## 🎯 Future Enhancements (Phase 3)
 - Actual Midtrans/Xendit payment integration
 - WebSocket real-time metrics streaming
@@ -186,6 +208,7 @@ root/
 - Advanced analytics & reporting
 - Custom domain support
 - SSL certificate management
+- OTP bot database integration (Redis for scaling)
 
 ## 📞 Key Contacts
 - GitHub Repos: 
