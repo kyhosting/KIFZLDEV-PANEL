@@ -1,0 +1,152 @@
+🚀 TERMUX SETUP - COPY PASTE LANGSUNG
+
+========================================
+LANGKAH 1: Buka Termux di Android
+========================================
+
+Paste command ini satu-satu di Termux:
+
+pkg update -y && pkg upgrade -y
+
+pkg install -y nodejs git curl
+
+cd $HOME
+mkdir -p kifzldev-backup
+cd kifzldev-backup
+
+========================================
+LANGKAH 2: Clone Repository
+========================================
+
+Paste URL repo kamu sini (ganti dengan URL asli):
+
+git clone https://github.com/kyhosting/BotCv-V1.git .
+
+Verify - harus ada file package.json:
+ls package.json
+
+(Kalo tidak ada, repo URL salah!)
+
+========================================
+LANGKAH 3: Buat .env File
+========================================
+
+cat > .env << 'EOF'
+NODE_ENV=production
+PORT=5000
+DATABASE_URL="postgresql://user:password@host:5432/database"
+ADMIN_PASSWORD="your_password"
+SESSION_SECRET="your_secret"
+TELEGRAM_BOT_TOKEN="8504978808:AAF5zslLD68a4IQTF5Mfbcy8pc_IOU7Wulw"
+TELEGRAM_BOT_OWNER_ID="8317563450"
+REPLIT_AUTH_ENABLED="false"
+EOF
+
+Edit .env dengan credential real:
+nano .env
+(Tekan CTRL+X -> Y -> Enter untuk save)
+
+========================================
+LANGKAH 4: Install Dependencies
+========================================
+
+npm cache clean --force
+
+npm install --omit=dev
+
+(Tunggu 2-3 menit)
+
+========================================
+LANGKAH 5: Create Start Script
+========================================
+
+cat > start-server.sh << 'EOF'
+#!/bin/bash
+while true; do
+  echo "🚀 Starting server at $(date)"
+  npm run dev
+  echo "⚠️ Crashed - restarting..."
+  sleep 5
+done
+EOF
+
+chmod +x start-server.sh
+
+========================================
+LANGKAH 6: Start Server
+========================================
+
+./start-server.sh
+
+Kalo ada output "serving on port 5000" = SUCCESS! ✓
+
+========================================
+LANGKAH 7: Expose ke Internet (Session 2)
+========================================
+
+Open NEW Termux session, paste:
+
+pkg install -y ngrok
+
+ngrok config add-authtoken YOUR_TOKEN_HERE
+(dari https://ngrok.com)
+
+ngrok http 5000
+
+SAVE URL yang muncul!
+
+========================================
+LANGKAH 8: UptimeRobot Monitoring
+========================================
+
+Go to https://uptimerobot.com
+- Add Monitor
+- Type: HTTP(s)
+- URL: paste ngrok URL dari step 7
+- Interval: 5 minutes
+- Save
+
+DONE! 🎉
+
+========================================
+TROUBLESHOOTING
+========================================
+
+ERROR: "package.json not found"
+→ Check: ls package.json
+→ If not exist: git clone failed
+→ Try again dengan repo URL yang benar
+
+ERROR: "npm install fail"
+→ npm cache clean --force
+→ npm install --omit=dev
+
+ERROR: "ECONNREFUSED database"
+→ DATABASE_URL di .env salah
+→ Check .env: nano .env
+
+NGROK URL tidak bekerja?
+→ Server masih running? (check session 1)
+→ Phone internet nyala?
+→ Restart ngrok: ngrok http 5000
+
+========================================
+TESTING
+========================================
+
+Di session ketiga:
+
+curl http://localhost:5000/api/auth/user
+
+(Should return JSON, ignore error)
+
+========================================
+KEEP RUNNING 24/7
+========================================
+
+1. Settings → Battery → Don't optimize Termux
+2. Developer options → Never sleep while plugged
+3. Install WakeLock app (Play Store)
+4. Keep phone PLUGGED IN
+
+Done! Backup server online 24/7! 🚀
