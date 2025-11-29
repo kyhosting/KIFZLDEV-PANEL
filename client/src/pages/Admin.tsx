@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { 
   Users, Bot, CreditCard, LogOut, Settings, Eye, EyeOff, 
   CheckCircle, XCircle, Clock, AlertCircle, Shield, Database, 
-  Server, Zap, Code, Trash2
+  Server, Zap, Code, Trash2, MoreVertical
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import type { User, Bot as BotType, Payment } from "@shared/schema";
@@ -234,11 +234,15 @@ export default function Admin() {
                   Kelola sistem KIFZLDEV Aurora dengan kontrol penuh
                 </p>
               </div>
-              <a href="/api/logout">
-                <Button variant="ghost" size="icon" className="hover:bg-red-500/20 hover:text-red-400 transition-all duration-300" data-testid="button-admin-logout">
-                  <LogOut className="w-5 h-5" />
-                </Button>
-              </a>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={handleAdminLogout}
+                className="hover:bg-red-500/20 hover:text-red-400 transition-all duration-300"
+                data-testid="button-admin-logout"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </Button>
             </div>
           </div>
 
