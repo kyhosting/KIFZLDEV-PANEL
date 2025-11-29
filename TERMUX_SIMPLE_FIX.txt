@@ -1,0 +1,167 @@
+❌ ERROR: package.json not found
+✅ SOLUTION: Follow step-by-step
+
+================================================================================
+STEP 1: Buka Termux dan clear semua
+================================================================================
+
+Tekan CTRL+C untuk stop semua process
+
+Ketik:
+cd $HOME
+rm -rf kifzldev-backup
+ls kifzldev-backup
+
+(Harus: ls: cannot access 'kifzldev-backup': No such file or directory)
+
+================================================================================
+STEP 2: Buat directory baru
+================================================================================
+
+mkdir -p kifzldev-backup
+cd kifzldev-backup
+
+Verify:
+pwd
+
+(Output: /data/data/com.termux/files/home/kifzldev-backup)
+
+================================================================================
+STEP 3: PENTING! Clone repository DULU (jangan langsung npm install)
+================================================================================
+
+GANTI URL DENGAN REPO KAMUnya:
+
+git clone https://github.com/kyhosting/BotCv-V1.git .
+
+TUNGGU SAMPAI SELESAI!
+(Bisa 1-2 menit)
+
+================================================================================
+STEP 4: VERIFIKASI - Package.json HARUS ADA
+================================================================================
+
+Setelah git clone selesai, ketik:
+
+ls package.json
+
+JIKA OUTPUT:
+  ✓ package.json
+  → LANJUT KE STEP 5
+
+JIKA OUTPUT:
+  ✗ No such file or directory
+  → GIT CLONE GAGAL! URL salah atau no internet
+
+Ketik juga:
+ls -la
+
+(harus ada file2 node_modules, client, server, package.json, dll)
+
+================================================================================
+STEP 5: Baru sekarang npm install
+================================================================================
+
+npm cache clean --force
+
+npm install --omit=dev
+
+TUNGGU SAMPAI SELESAI (2-3 menit)
+
+Output harus akhir dengan:
+  added XXX packages
+
+================================================================================
+STEP 6: Setup .env
+================================================================================
+
+cat > .env << 'EOF'
+NODE_ENV=production
+PORT=5000
+DATABASE_URL="postgresql://user:pass@host:5432/db"
+ADMIN_PASSWORD="your_password"
+SESSION_SECRET="your_secret"
+TELEGRAM_BOT_TOKEN="8504978808:AAF5zslLD68a4IQTF5Mfbcy8pc_IOU7Wulw"
+TELEGRAM_BOT_OWNER_ID="8317563450"
+REPLIT_AUTH_ENABLED="false"
+EOF
+
+Verify:
+cat .env
+
+================================================================================
+STEP 7: Create start script
+================================================================================
+
+cat > start-server.sh << 'EOF'
+#!/bin/bash
+while true; do
+  echo "🚀 Start $(date)"
+  npm run dev
+  echo "⚠️ Crash - restart..."
+  sleep 5
+done
+EOF
+
+chmod +x start-server.sh
+
+Verify:
+ls -la start-server.sh
+
+================================================================================
+STEP 8: START SERVER
+================================================================================
+
+./start-server.sh
+
+JIKA MUNCUL:
+  ✓ serving on port 5000
+  → SUCCESS!
+
+JIKA ERROR:
+  ✗ Cannot find module
+  → npm install gagal, ulangi STEP 5
+
+================================================================================
+STEP 9: NGROK (di session termux BARU)
+================================================================================
+
+Open NEW Termux session, ketik:
+
+pkg install -y ngrok
+ngrok config add-authtoken YOUR_TOKEN_FROM_https://ngrok.com
+ngrok http 5000
+
+SAVE URL!
+
+================================================================================
+STEP 10: UPTIMEROBOT
+================================================================================
+
+https://uptimerobot.com
+- Add Monitor
+- URL: paste ngrok URL
+- Save
+
+DONE! 🎉
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+"git clone gagal"?
+  → Internet nyala?
+  → URL repo benar?
+  → Coba: git clone https://github.com/kyhosting/BotCv-V1.git .
+
+"npm install masih gagal"?
+  → Run: npm cache clean --force
+  → Run: npm install --omit=dev
+
+"Server crash langsung"?
+  → Check DATABASE_URL di .env
+  → Coba: cat .env
+
+"Ngrok tidak connect"?
+  → Server masih running di session 1?
+  → Phone internet nyala?
