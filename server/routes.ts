@@ -900,13 +900,35 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  // OTP Send Endpoint - Auto-send OTP to Telegram tanpa user perlu chat bot dulu
+  // OTP Send Endpoint - Auto-send OTP to Telegram menggunakan stored telegram ID dari database
   app.post('/api/otp/send', async (req, res) => {
     try {
-      const { chat_id, user_identifier } = req.body;
+      const { email, userId, chat_id } = req.body;
 
-      if (!chat_id) {
-        return res.status(400).json({ success: false, error: "chat_id required" });
+      // Support 3 modes: email lookup, userId lookup, atau direct chat_id (backward compatibility)
+      let user = null;
+      let finalChatId = chat_id;
+
+      if (email) {
+        // Lookup user by email dan ambil telegram ID mereka
+        const users = await storage.getUsers();
+        user = users.find(u => u.email === email);
+        if (user && user.telegramId) {
+          finalChatId = user.telegramId;
+        }
+      } else if (userId) {
+        // Lookup user by userId dan ambil telegram ID mereka
+        user = await storage.getUser(userId);
+        if (user && user.telegramId) {
+          finalChatId = user.telegramId;
+        }
+      }
+
+      if (!finalChatId) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "No Telegram ID found. Provide email, userId, or chat_id. Make sure user telegram ID is stored in database." 
+        });
       }
 
       // Generate OTP
@@ -914,8 +936,8 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
       // Send OTP via Telegram
       const sent = await sendTelegramNotification({
-        userId: user_identifier || "otp-system",
-        chatId: chat_id,
+        userId: user?.id || "otp-system",
+        chatId: finalChatId,
         type: "otp",
         data: { code: otp },
       });
@@ -924,20 +946,28 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         // Log OTP activity
         await storage.createSecurityLog({
           eventType: "otp_sent",
+          userId: user?.id,
           ipAddress: req.ip || "unknown",
           userAgent: req.headers['user-agent'],
-          details: { chatId: chat_id, userIdentifier: user_identifier, otp },
+          details: { 
+            chatId: finalChatId, 
+            email: email,
+            userId: userId,
+            lookup: email ? 'email' : userId ? 'userId' : 'direct',
+            otp 
+          },
         });
 
         res.json({
           success: true,
           message: "OTP sent to Telegram successfully",
           expires_in: 300, // 5 minutes
+          chatId: finalChatId,
         });
       } else {
         res.status(400).json({
           success: false,
-          error: "Failed to send OTP via Telegram. Check chat_id is valid.",
+          error: "Failed to send OTP via Telegram. Ensure user has telegram ID stored and valid.",
         });
       }
     } catch (error) {
