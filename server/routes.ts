@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertBotSchema, insertContactSubmissionSchema, insertPaymentSchema } from "@shared/schema";
 import { z } from "zod";
+import { sendTelegramNotification } from "./telegram";
+import { checkRateLimit, generateOTP, clearRateLimit, getRateLimitRemaining, triggerLockdown, validateBotToken } from "./security";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<void> {
   // Setup authentication
@@ -66,6 +68,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(400).json({ message: "Bot V2 requires premium account" });
       }
 
+      // Validate bot token
+      if (!validateBotToken(req.body.token)) {
+        return res.status(400).json({ message: "Invalid bot token format" });
+      }
+
       const validatedData = insertBotSchema.parse({
         ...req.body,
         userId,
@@ -73,6 +80,16 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       });
 
       const bot = await storage.createBot(validatedData);
+
+      // Security log
+      await storage.createSecurityLog({
+        eventType: "bot_created",
+        userId,
+        ipAddress: req.ip || "unknown",
+        userAgent: req.headers['user-agent'],
+        details: { botId: bot.id, botName: bot.name, version: bot.version },
+      });
+
       res.status(201).json(bot);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -93,7 +110,35 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(403).json({ message: "Forbidden" });
       }
 
+      // Track status changes for notifications
+      const oldStatus = bot.status;
+      const newStatus = req.body.status;
+
       const updatedBot = await storage.updateBot(req.params.id, req.body);
+
+      // Send notifications on status change
+      if (oldStatus !== newStatus && updatedBot) {
+        const user = await storage.getUser(bot.userId);
+        if (user?.telegramUserId) {
+          const notificationType = newStatus === "online" ? "bot_online" : "bot_offline";
+          await sendTelegramNotification({
+            userId: bot.userId,
+            chatId: user.telegramUserId,
+            type: notificationType,
+            data: { botName: bot.name, botId: bot.id, version: bot.version, reason: req.body.reason || "Status changed" },
+          });
+        }
+
+        // Log status change
+        await storage.createSecurityLog({
+          eventType: "bot_status_changed",
+          userId: bot.userId,
+          ipAddress: req.ip || "unknown",
+          userAgent: req.headers['user-agent'],
+          details: { botId: bot.id, oldStatus, newStatus },
+        });
+      }
+
       res.json(updatedBot);
     } catch (error) {
       console.error("Error updating bot:", error);
@@ -165,15 +210,54 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post('/api/payments', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      
+      const user = await storage.getUser(userId);
+
+      // Check OTP cooldown
+      const cooldownKey = `otp_${userId}`;
+      const lastOtpTime = (req.session as any)?.lastOtpTime || 0;
+      if (Date.now() - lastOtpTime < 30000) {
+        const remaining = Math.ceil((30000 - (Date.now() - lastOtpTime)) / 1000);
+        return res.status(429).json({ message: `Tunggu ${remaining}s sebelum request baru`, retryAfter: remaining });
+      }
+
       const validatedData = insertPaymentSchema.parse({
         ...req.body,
         userId,
         status: "pending",
+        amount: req.body.plan === "7" ? 15000 : req.body.plan === "30" ? 50000 : 120000,
       });
 
       const payment = await storage.createPayment(validatedData);
-      res.status(201).json(payment);
+
+      // Send notification
+      if (user?.telegramUserId) {
+        await sendTelegramNotification({
+          userId,
+          chatId: user.telegramUserId,
+          type: "payment_approved",
+          data: { 
+            plan: req.body.plan + " hari", 
+            amount: validatedData.amount,
+          },
+        });
+      }
+
+      // Log payment creation
+      await storage.createSecurityLog({
+        eventType: "payment_submitted",
+        userId,
+        ipAddress: req.ip || "unknown",
+        userAgent: req.headers['user-agent'],
+        details: { paymentId: payment.id, plan: req.body.plan },
+      });
+
+      (req.session as any).lastOtpTime = Date.now();
+
+      res.status(201).json({ 
+        success: true,
+        payment,
+        message: "Bukti pembayaran terkirim. Admin akan validasi dalam 1-24 jam. Notifikasi Telegram akan dikirim." 
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
@@ -284,9 +368,33 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       
       if (payment && payment.status === "approved") {
         // Update user premium status
+        const premiumExpiresAt = new Date(Date.now() + parseInt(payment.plan || "30") * 24 * 60 * 60 * 1000);
         await storage.updateUser(payment.userId, {
           isPremium: true,
-          premiumExpiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          premiumExpiresAt,
+        });
+
+        // Send notification
+        const user = await storage.getUser(payment.userId);
+        if (user?.telegramUserId) {
+          await sendTelegramNotification({
+            userId: payment.userId,
+            chatId: user.telegramUserId,
+            type: "premium_activated",
+            data: { 
+              plan: payment.plan + " hari", 
+              expiresAt: premiumExpiresAt,
+            },
+          });
+        }
+
+        // Log premium activation
+        await storage.createSecurityLog({
+          eventType: "premium_activated",
+          userId: payment.userId,
+          ipAddress: "admin",
+          userAgent: "admin-panel",
+          details: { paymentId: payment.id, plan: payment.plan, expiresAt: premiumExpiresAt },
         });
       }
       
