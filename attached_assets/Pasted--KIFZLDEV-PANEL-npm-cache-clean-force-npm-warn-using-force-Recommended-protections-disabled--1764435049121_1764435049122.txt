@@ -1,0 +1,68 @@
+~/KIFZLDEV-PANEL $ npm cache clean --force
+npm warn using --force Recommended protections disabled.
+~/KIFZLDEV-PANEL $ npm install
+npm warn deprecated @esbuild-kit/esm-loader@2.6.5: Merged into tsx: https://tsx.is
+npm warn deprecated @esbuild-kit/core-utils@3.3.2: Merged into tsx: https://tsx.is
+
+> esbuild@0.25.9 postinstall
+> node install.js
+
+
+> esbuild@0.18.20 postinstall
+> node install.js
+
+
+> esbuild@0.21.5 postinstall
+> node install.js
+
+
+added 103 packages, and audited 680 packages in 25s
+
+146 packages are looking for funding
+  run `npm fund` for details
+
+15 vulnerabilities (3 low, 9 moderate, 1 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+~/KIFZLDEV-PANEL $ ./start-server.sh
+🚀 Starting server at Sat Nov 29 23:49:46 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/db.ts:9
+  throw new Error(
+        ^
+
+Error: DATABASE_URL must be set. Did you forget to provision a database?
+    at <anonymous> (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/db.ts:9:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.11.1
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:49:58 WIB 2025
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/db.ts:9
+  throw new Error(
+        ^
+
+Error: DATABASE_URL must be set. Did you forget to provision a database?
+    at <anonymous> (/data/data/com.termux/files/home/KIFZLDEV-PANEL/server/db.ts:9:9)
+    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.11.1
+⚠️ Crashed - restarting...
+🚀 Starting server at Sat Nov 29 23:50:10 WIB 2025
