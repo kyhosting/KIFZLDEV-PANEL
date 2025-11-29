@@ -186,83 +186,107 @@ export default function BotManager() {
         {isLoading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="glass neon-border animate-pulse">
-                <CardContent className="p-6">
-                  <div className="h-6 bg-white/10 rounded w-2/3 mb-4" />
-                  <div className="space-y-2">
-                    <div className="h-4 bg-white/10 rounded w-1/2" />
-                    <div className="h-4 bg-white/10 rounded w-1/3" />
-                  </div>
-                </CardContent>
-              </Card>
+              <div key={i} className="animate-slide-up" style={{ animationDelay: `${i * 50}ms` }}>
+                <Card className="glass neon-border animate-pulse">
+                  <CardContent className="p-6">
+                    <div className="h-6 bg-white/10 rounded w-2/3 mb-4" />
+                    <div className="space-y-2">
+                      <div className="h-4 bg-white/10 rounded w-1/2" />
+                      <div className="h-4 bg-white/10 rounded w-1/3" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             ))}
           </div>
         ) : bots && bots.length > 0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {bots.map((bot) => (
-              <Card key={bot.id} className="glass neon-border card-glow" data-testid={`card-bot-manager-${bot.id}`}>
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <CardTitle className="text-lg">{bot.name}</CardTitle>
-                    <Badge variant="outline" className={
-                      bot.status === "online" ? "bg-green-500/20 text-green-300" :
-                      bot.status === "starting" ? "bg-yellow-500/20 text-yellow-300" :
-                      "bg-gray-500/20 text-gray-300"
-                    }>
-                      {bot.status}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="text-sm text-muted-foreground">
-                    <div>Engine: <span className="text-foreground font-medium">{bot.version?.toUpperCase()}</span></div>
-                    {bot.lastCallback && (
-                      <div>Last: {new Date(bot.lastCallback).toLocaleTimeString()}</div>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    {bot.status === "online" ? (
+            {bots.map((bot, idx) => (
+              <div key={bot.id} className="animate-slide-up" style={{ animationDelay: `${idx * 50}ms` }}>
+                <Card className="glass neon-border card-glow hover-glow transition-all duration-300" data-testid={`card-bot-manager-${bot.id}`}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Zap className="w-4 h-4 text-purple-400" />
+                        {bot.name}
+                      </CardTitle>
+                      <Badge variant="outline" className={`text-xs font-medium ${
+                        bot.status === "online" ? "bg-green-500/20 text-green-300 border-green-500/30" :
+                        bot.status === "starting" ? "bg-yellow-500/20 text-yellow-300 border-yellow-500/30 animate-pulse-neon" :
+                        "bg-gray-500/20 text-gray-300 border-gray-500/30"
+                      }`}>
+                        <div className={`w-2 h-2 rounded-full mr-1.5 ${
+                          bot.status === "online" ? "bg-green-400" :
+                          bot.status === "starting" ? "bg-yellow-400 animate-pulse-neon" :
+                          "bg-gray-400"
+                        }`} />
+                        {bot.status}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="text-sm space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Engine:</span>
+                        <Badge className={`text-xs font-medium ${bot.version === "v2" ? "bg-cyan-500/20 text-cyan-300" : "bg-purple-500/20 text-purple-300"}`}>
+                          {bot.version?.toUpperCase() || "V1"}
+                        </Badge>
+                      </div>
+                      {bot.lastCallback && (
+                        <div className="text-muted-foreground">
+                          <span className="text-xs">Last callback: {new Date(bot.lastCallback).toLocaleTimeString()}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-2 pt-2">
+                      {bot.status === "online" ? (
+                        <Button
+                          size="sm"
+                          className="flex-1 bg-red-600 hover:bg-red-500 transition-all duration-300"
+                          onClick={() => stopBotMutation.mutate(bot.id)}
+                          data-testid={`button-stop-bot-manager-${bot.id}`}
+                        >
+                          <Square className="w-4 h-4 mr-1" />
+                          Stop
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="flex-1 bg-green-600 hover:bg-green-500 transition-all duration-300"
+                          onClick={() => startBotMutation.mutate(bot.id)}
+                          data-testid={`button-start-bot-manager-${bot.id}`}
+                        >
+                          <Play className="w-4 h-4 mr-1" />
+                          Start
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        variant="destructive"
-                        className="flex-1"
-                        onClick={() => stopBotMutation.mutate(bot.id)}
-                        data-testid={`button-stop-bot-manager-${bot.id}`}
+                        className="bg-red-600/20 hover:bg-red-600/40 text-red-400 border-red-500/20 transition-all duration-300"
+                        variant="outline"
+                        onClick={() => deleteBotMutation.mutate(bot.id)}
+                        data-testid={`button-delete-bot-manager-${bot.id}`}
                       >
-                        <Square className="w-4 h-4 mr-1" />
-                        Stop
+                        <Trash2 className="w-4 h-4" />
                       </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        className="flex-1 bg-green-600 hover:bg-green-500"
-                        onClick={() => startBotMutation.mutate(bot.id)}
-                        data-testid={`button-start-bot-manager-${bot.id}`}
-                      >
-                        <Play className="w-4 h-4 mr-1" />
-                        Start
-                      </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => deleteBotMutation.mutate(bot.id)}
-                      data-testid={`button-delete-bot-manager-${bot.id}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             ))}
           </div>
         ) : (
-          <Card className="glass neon-border">
-            <CardContent className="p-12 text-center">
-              <AlertCircle className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-              <p className="text-muted-foreground">Belum ada bot. Buat bot pertama kamu!</p>
-            </CardContent>
-          </Card>
+          <div className="animate-slide-up">
+            <Card className="glass neon-border">
+              <CardContent className="p-12 text-center">
+                <div className="w-16 h-16 rounded-lg bg-purple-500/20 flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="w-8 h-8 text-purple-400" />
+                </div>
+                <p className="text-foreground font-medium mb-1">Belum ada bot</p>
+                <p className="text-muted-foreground text-sm">Buat bot pertama kamu sekarang!</p>
+              </CardContent>
+            </Card>
+          </div>
         )}
       </div>
     </PageWrapper>

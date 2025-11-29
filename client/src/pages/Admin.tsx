@@ -188,66 +188,46 @@ export default function Admin() {
       <Header />
       <main className="flex-1 pt-20 md:pt-24 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-display font-bold gradient-text">Admin Panel</h1>
-              <p className="text-muted-foreground mt-1">Kelola sistem KIFZLDEV Aurora</p>
+          <div className="mb-8 animate-slide-up">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-4xl md:text-5xl font-display font-bold gradient-text mb-2">Admin Panel</h1>
+                <p className="text-muted-foreground flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-purple-400" />
+                  Kelola sistem KIFZLDEV Aurora dengan kontrol penuh
+                </p>
+              </div>
+              <a href="/api/logout">
+                <Button variant="ghost" size="icon" className="hover:bg-red-500/20 hover:text-red-400 transition-all duration-300" data-testid="button-admin-logout">
+                  <LogOut className="w-5 h-5" />
+                </Button>
+              </a>
             </div>
-            <a href="/api/logout">
-              <Button variant="ghost" size="icon" data-testid="button-admin-logout">
-                <LogOut className="w-5 h-5" />
-              </Button>
-            </a>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card className="glass neon-border">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total User</p>
-                    <p className="text-2xl font-display font-bold">{users?.length || 0}</p>
-                  </div>
-                  <Users className="w-8 h-8 text-purple-400" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="glass neon-border-cyan">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Bot</p>
-                    <p className="text-2xl font-display font-bold">{allBots?.length || 0}</p>
-                  </div>
-                  <Bot className="w-8 h-8 text-cyan-400" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="glass neon-border">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Pembayaran Pending</p>
-                    <p className="text-2xl font-display font-bold">{pendingPayments?.length || 0}</p>
-                  </div>
-                  <CreditCard className="w-8 h-8 text-purple-400" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="glass neon-border-cyan">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Bot Online</p>
-                    <p className="text-2xl font-display font-bold">{allBots?.filter(b => b.status === "online").length || 0}</p>
-                  </div>
-                  <Zap className="w-8 h-8 text-cyan-400" />
-                </div>
-              </CardContent>
-            </Card>
+            {[
+              { label: "Total User", value: users?.length || 0, icon: Users, color: "purple" },
+              { label: "Total Bot", value: allBots?.length || 0, icon: Bot, color: "cyan" },
+              { label: "Pembayaran Pending", value: pendingPayments?.length || 0, icon: CreditCard, color: "purple" },
+              { label: "Bot Online", value: allBots?.filter(b => b.status === "online").length || 0, icon: Zap, color: "cyan" },
+            ].map((stat, idx) => (
+              <div key={idx} className="animate-slide-up" style={{ animationDelay: `${idx * 50}ms` }}>
+                <Card className={`glass ${stat.color === "cyan" ? "neon-border-cyan" : "neon-border"} hover-glow transition-all duration-300 h-full`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">{stat.label}</p>
+                        <p className="text-3xl font-display font-bold mt-2 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">{stat.value}</p>
+                      </div>
+                      <div className={`w-12 h-12 rounded-lg ${stat.color === "cyan" ? "bg-cyan-500/20" : "bg-purple-500/20"} flex items-center justify-center`}>
+                        <stat.icon className={`w-6 h-6 ${stat.color === "cyan" ? "text-cyan-400" : "text-purple-400"}`} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
           </div>
 
           <Tabs defaultValue="payments" className="space-y-6">

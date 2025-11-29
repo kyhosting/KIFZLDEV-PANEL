@@ -83,27 +83,30 @@ export default function Dashboard() {
       
       <main className="flex-1 pt-20 md:pt-24 pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
+          <div className="mb-8 animate-slide-up">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-4">
-                <Avatar className="w-16 h-16 border-2 border-purple-500/50">
-                  <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
-                  <AvatarFallback className="bg-gradient-to-br from-purple-500 to-cyan-500 text-white text-xl">
-                    {user?.firstName?.[0] || "U"}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-full blur-lg opacity-50 animate-pulse-neon" />
+                  <Avatar className="w-16 h-16 border-2 border-purple-500/50 relative">
+                    <AvatarImage src={user?.profileImageUrl || undefined} alt={user?.firstName || "User"} />
+                    <AvatarFallback className="bg-gradient-to-br from-purple-500 to-cyan-500 text-white text-xl">
+                      {user?.firstName?.[0] || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
                 <div>
-                  <h1 className="text-2xl font-display font-bold" data-testid="text-username">
-                    Halo, {user?.firstName || "User"}!
+                  <h1 className="text-3xl font-display font-bold" data-testid="text-username">
+                    Halo, {user?.firstName || "User"}! 👋
                   </h1>
-                  <div className="flex items-center gap-2 mt-1">
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <span className="text-sm text-muted-foreground" data-testid="text-user-id">
                       {user?.visibleId || `KIFZUSR-${user?.id?.slice(0, 6).toUpperCase()}`}
                     </span>
                     {isPremium && (
-                      <Badge className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white border-0 text-xs">
+                      <Badge className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white border-0 text-xs animate-pulse-neon">
                         <Crown className="w-3 h-3 mr-1" />
-                        Premium
+                        Premium ⭐
                       </Badge>
                     )}
                   </div>
@@ -111,13 +114,13 @@ export default function Dashboard() {
               </div>
               <div className="flex gap-2">
                 <Link href="/pricing">
-                  <Button variant="outline" className="neon-border" data-testid="button-upgrade">
+                  <Button variant="outline" className="neon-border hover-glow transition-all duration-300" data-testid="button-upgrade">
                     <Crown className="w-4 h-4 mr-2" />
                     {isPremium ? "Perpanjang" : "Upgrade Premium"}
                   </Button>
                 </Link>
                 <a href="/api/logout">
-                  <Button variant="ghost" size="icon" data-testid="button-logout">
+                  <Button variant="ghost" size="icon" className="hover:bg-red-500/20 hover:text-red-400 transition-all duration-300" data-testid="button-logout">
                     <LogOut className="w-4 h-4" />
                   </Button>
                 </a>
@@ -126,65 +129,32 @@ export default function Dashboard() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <Card className="glass neon-border">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Bot</p>
-                    <p className="text-2xl font-display font-bold" data-testid="stat-total-bots">{totalBots}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                    <BotIcon className="w-5 h-5 text-purple-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="glass neon-border-cyan">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Bot Online</p>
-                    <p className="text-2xl font-display font-bold text-green-400" data-testid="stat-online-bots">{onlineBots}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
-                    <Server className="w-5 h-5 text-green-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="glass neon-border">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Status Akun</p>
-                    <p className="text-lg font-semibold" data-testid="stat-account-status">
-                      {isPremium ? "Premium" : "Free"}
-                    </p>
-                  </div>
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isPremium ? 'bg-purple-500/20' : 'bg-gray-500/20'}`}>
-                    <Crown className={`w-5 h-5 ${isPremium ? 'text-purple-400' : 'text-gray-400'}`} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="glass neon-border">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Limit Bot</p>
-                    <p className="text-2xl font-display font-bold" data-testid="stat-bot-limit">
-                      {totalBots}/{user?.botLimit || 1}
-                    </p>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center">
-                    <Zap className="w-5 h-5 text-cyan-400" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {[
+              { label: "Total Bot", value: totalBots, icon: BotIcon, color: "purple", testid: "stat-total-bots" },
+              { label: "Bot Online", value: onlineBots, icon: Server, color: "cyan", textColor: "text-green-400", testid: "stat-online-bots" },
+              { label: "Status Akun", value: isPremium ? "Premium" : "Free", icon: Crown, color: isPremium ? "purple" : "gray", testid: "stat-account-status" },
+              { label: "Limit Bot", value: `${totalBots}/${user?.botLimit || 1}`, icon: Zap, color: "cyan", testid: "stat-bot-limit" },
+            ].map((stat, idx) => (
+              <div key={idx} className="animate-slide-up" style={{ animationDelay: `${idx * 50}ms` }}>
+                <Card className={`glass ${stat.color === "cyan" ? "neon-border-cyan" : stat.color === "purple" ? "neon-border" : "border-gray-500/20"} hover-glow transition-all duration-300 h-full`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">{stat.label}</p>
+                        <p className={`text-2xl font-display font-bold mt-2 ${stat.textColor || "text-white"}`} data-testid={stat.testid}>{stat.value}</p>
+                      </div>
+                      <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                        stat.color === "cyan" ? "bg-cyan-500/20" : stat.color === "purple" ? "bg-purple-500/20" : "bg-gray-500/20"
+                      }`}>
+                        <stat.icon className={`w-6 h-6 ${
+                          stat.color === "cyan" ? "text-cyan-400" : stat.color === "purple" ? "text-purple-400" : "text-gray-400"
+                        }`} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
           </div>
 
           <div className="mb-6 flex items-center justify-between">
