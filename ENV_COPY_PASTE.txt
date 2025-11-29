@@ -1,0 +1,70 @@
+📋 COPY PASTE .env - SIAP LANGSUNG PAKAI
+
+================================================================================
+STEP 1: Di Termux, copy ke .env
+================================================================================
+
+cat > .env << 'EOF'
+NODE_ENV=production
+PORT=5000
+DATABASE_URL="postgresql://neondb_owner:YOUR_PASSWORD@ep-xxxxx.us-east-1.neon.tech/neondb"
+ADMIN_PASSWORD="admin123456"
+SESSION_SECRET="your_random_secret_key_12345678901234567890"
+TELEGRAM_BOT_TOKEN="8504978808:AAF5zslLD68a4IQTF5Mfbcy8pc_IOU7Wulw"
+TELEGRAM_BOT_OWNER_ID="8317563450"
+REPLIT_AUTH_ENABLED="false"
+EOF
+
+================================================================================
+STEP 2: Update DATABASE_URL
+================================================================================
+
+Buka .env:
+nano .env
+
+Cari baris:
+DATABASE_URL="postgresql://neondb_owner:YOUR_PASSWORD@ep-xxxxx.us-east-1.neon.tech/neondb"
+
+Ganti dengan DATABASE_URL dari Replit Secrets.
+Dari Replit → Secrets → DATABASE_URL → Copy full string
+
+Contoh setelah edit:
+DATABASE_URL="postgresql://neondb_owner:a1b2c3d4e5f6g7h8i9j0@ep-quiet-rain-12345.us-east-1.neon.tech/neondb"
+
+================================================================================
+STEP 3: Update ADMIN_PASSWORD (optional)
+================================================================================
+
+ADMIN_PASSWORD="admin123456"
+
+Ganti dengan password yang kuat misalnya:
+ADMIN_PASSWORD="KifzlAdmin@2025Secure"
+
+================================================================================
+STEP 4: Save & Done
+================================================================================
+
+Press CTRL+X
+Press Y
+Press Enter
+
+.env sudah siap!
+
+================================================================================
+VERIFY
+================================================================================
+
+cat .env
+
+Semua value harus terisi, tidak ada YOUR_* lagi.
+
+================================================================================
+START SERVER
+================================================================================
+
+./start-server.sh
+
+Should show:
+serving on port 5000
+
+✓ DONE!
