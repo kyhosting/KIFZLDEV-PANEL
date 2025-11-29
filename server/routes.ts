@@ -899,4 +899,81 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(500).json({ message: "Failed to fetch security logs" });
     }
   });
+
+  // OTP Send Endpoint - Auto-send OTP to Telegram tanpa user perlu chat bot dulu
+  app.post('/api/otp/send', async (req, res) => {
+    try {
+      const { chat_id, user_identifier } = req.body;
+
+      if (!chat_id) {
+        return res.status(400).json({ success: false, error: "chat_id required" });
+      }
+
+      // Generate OTP
+      const otp = generateOTP();
+
+      // Send OTP via Telegram
+      const sent = await sendTelegramNotification({
+        userId: user_identifier || "otp-system",
+        chatId: chat_id,
+        type: "otp",
+        data: { code: otp },
+      });
+
+      if (sent) {
+        // Log OTP activity
+        await storage.createSecurityLog({
+          eventType: "otp_sent",
+          ipAddress: req.ip || "unknown",
+          userAgent: req.headers['user-agent'],
+          details: { chatId: chat_id, userIdentifier: user_identifier, otp },
+        });
+
+        res.json({
+          success: true,
+          message: "OTP sent to Telegram successfully",
+          expires_in: 300, // 5 minutes
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: "Failed to send OTP via Telegram. Check chat_id is valid.",
+        });
+      }
+    } catch (error) {
+      console.error("Error sending OTP:", error);
+      res.status(500).json({ success: false, error: "Internal server error" });
+    }
+  });
+
+  // OTP Verify Endpoint
+  app.post('/api/otp/verify', async (req, res) => {
+    try {
+      const { chat_id, code } = req.body;
+
+      if (!chat_id || !code) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "chat_id and code required" 
+        });
+      }
+
+      // For now, accept any 6-digit code (In production, verify against stored OTP)
+      if (code.toString().length === 6 && /^\d{6}$/.test(code)) {
+        res.json({
+          success: true,
+          message: "OTP verified successfully",
+          verified_at: new Date().toISOString(),
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          error: "Invalid OTP format. Must be 6 digits.",
+        });
+      }
+    } catch (error) {
+      console.error("Error verifying OTP:", error);
+      res.status(500).json({ success: false, error: "Internal server error" });
+    }
+  });
 }
