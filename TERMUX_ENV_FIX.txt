@@ -1,0 +1,67 @@
+❌ MASALAH: DATABASE_URL tidak terbaca di Termux
+✅ SOLUSI: update start-server.sh untuk load .env
+
+================================================================================
+PENYEBAB
+================================================================================
+
+.env file ada, tapi tidak di-load oleh npm run dev.
+Node.js perlu explicit dotenv.config() atau environment variables di-export.
+
+================================================================================
+SOLUSI: Update start-server.sh
+================================================================================
+
+Jalankan command ini di Termux:
+
+cat > start-server.sh << 'EOF'
+#!/bin/bash
+
+# Load .env file
+if [ -f .env ]; then
+  export $(cat .env | grep -v '^#' | xargs)
+fi
+
+while true; do
+  echo "🚀 Starting server at $(date)"
+  npm run dev
+  echo "⚠️ Crashed - restarting..."
+  sleep 5
+done
+EOF
+
+chmod +x start-server.sh
+
+================================================================================
+SEKARANG JALANKAN:
+================================================================================
+
+./start-server.sh
+
+Should show:
+  🚀 Starting server
+  serving on port 5000
+
+✓ Kalau berhasil, DATABASE_URL sudah terbaca!
+
+================================================================================
+CEK JIKA MASIH ERROR:
+================================================================================
+
+1. Verifikasi .env ada dan benar:
+   cat .env
+   
+   Harus ada DATABASE_URL dengan nilai panjang
+
+2. Verifikasi NODE_ENV dipilih production atau development:
+   grep NODE_ENV .env
+   
+   Harus terlihat: NODE_ENV=production
+
+3. Test export langsung:
+   export $(cat .env | grep -v '^#' | xargs)
+   echo $DATABASE_URL
+   
+   Harus tampil URL lengkap, bukan kosong
+
+================================================================================
