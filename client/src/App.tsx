@@ -7,6 +7,9 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
+import BotManager from "@/pages/BotManager";
+import PremiumUpgrade from "@/pages/PremiumUpgrade";
+import Admin from "@/pages/Admin";
 import About from "@/pages/About";
 import Guide from "@/pages/Guide";
 import Features from "@/pages/Features";
@@ -26,6 +29,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/landing" component={Landing} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/bot-manager" component={BotManager} />
+      <Route path="/upgrade-premium" component={PremiumUpgrade} />
+      <Route path="/kifzldev" component={Admin} />
       <Route path="/tentang" component={About} />
       <Route path="/panduan" component={Guide} />
       <Route path="/fitur" component={Features} />
