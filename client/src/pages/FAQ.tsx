@@ -233,26 +233,29 @@ export default function FAQ() {
       title="FAQ"
       subtitle="Pertanyaan yang sering ditanyakan tentang KIFZLDEV Aurora Panel"
     >
-      <Card className="glass neon-border mb-8">
-        <CardContent className="p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center">
-            <HelpCircle className="w-6 h-6 text-purple-400" />
-          </div>
-          <div>
-            <h3 className="font-semibold">Tidak menemukan jawaban?</h3>
-            <p className="text-sm text-muted-foreground">
-              Hubungi tim support kami melalui <a href="/kontak" className="text-purple-400 hover:underline">halaman kontak</a>
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="animate-slide-up">
+        <Card className="glass neon-border mb-8 hover-glow transition-all duration-300">
+          <CardContent className="p-6 flex items-center gap-4">
+            <div className="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center">
+              <HelpCircle className="w-6 h-6 text-purple-400" />
+            </div>
+            <div>
+              <h3 className="font-semibold">Tidak menemukan jawaban?</h3>
+              <p className="text-sm text-muted-foreground">
+                Hubungi tim support kami melalui <a href="/kontak" className="text-purple-400 hover:underline">halaman kontak</a>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-      <Card className="glass neon-border">
-        <CardContent className="p-6">
-          <Accordion type="single" collapsible className="w-full">
-            {faqItems.map((item, index) => (
-              <AccordionItem key={index} value={`item-${index}`} className="border-b border-white/10 last:border-0">
-                <AccordionTrigger className="hover:no-underline py-4 text-left" data-testid={`faq-trigger-${index}`}>
+      <div className="animate-slide-up" style={{ animationDelay: "100ms" }}>
+        <Card className="glass neon-border hover-glow transition-all duration-300">
+          <CardContent className="p-6">
+            <Accordion type="single" collapsible className="w-full">
+              {faqItems.map((item, index) => (
+                <AccordionItem key={index} value={`item-${index}`} className="border-b border-white/10 last:border-0">
+                  <AccordionTrigger className="hover:no-underline py-4 text-left hover:text-purple-400 transition-colors duration-200" data-testid={`faq-trigger-${index}`}>
                   <span className="font-medium pr-4">{item.question}</span>
                 </AccordionTrigger>
                 <AccordionContent className="pb-4">
@@ -278,10 +281,11 @@ export default function FAQ() {
                   </div>
                 </AccordionContent>
               </AccordionItem>
-            ))}
-          </Accordion>
-        </CardContent>
-      </Card>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
+      </div>
     </PageWrapper>
   );
 }
