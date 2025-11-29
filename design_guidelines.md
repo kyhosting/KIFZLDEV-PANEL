@@ -1,173 +1,184 @@
-# KIFZLDEV AURORA PANEL 2025 - Design Guidelines
+# KIFZLDEV AURORA PANEL 2025 - Design Guidelines v2
 
 ## Design Approach
-Platform ini pakai **Reference-Based Approach** dengan inspirasi dari Linear (clean futuristic), Vercel (premium tech feel), dan Discord (gaming/community vibe), tapi dengan identitas neon futuristik yang khas.
-
-## Core Visual Identity
-
-**Tema Utama**: Futuristic Neon Aurora
-- Neon purple (#a855f7, #c084fc) & cyan (#06b6d4, #22d3ee) sebagai accent colors
-- Glassmorphism effect (backdrop-blur + semi-transparent backgrounds)
-- Dark base dengan gradient aurora animations
-- Premium tech aesthetic dengan robot illustrations
+**Reference-Based Approach** drawing from Linear (clean architecture), Vercel (premium tech), and Discord (community engagement), elevated with sophisticated neon futuristic identity and glassmorphism throughout.
 
 ## Typography System
 
-**Font Families**:
-- Primary: Inter atau Poppins (via Google Fonts) - untuk UI elements
-- Headings: Space Grotesk atau Orbitron - untuk futuristic feel
-- Code/Technical: JetBrains Mono - untuk API docs & developer sections
+**Font Family**: Inter (Google Fonts) for all text - exceptional at all sizes, modern, professional.
 
-**Hierarchy**:
-- Hero Headlines: text-5xl md:text-7xl, font-bold, line-height tight
-- Section Titles: text-3xl md:text-4xl, font-semibold
-- Subsections: text-xl md:text-2xl, font-medium
-- Body Text: text-base md:text-lg, line-height relaxed
-- Small Text/Labels: text-sm, uppercase tracking-wide untuk labels
+**Hierarchy (4 Levels)**:
+- **Primary**: text-5xl md:text-7xl, font-bold, tracking-tight (Hero headlines, major CTAs)
+- **Secondary**: text-2xl md:text-3xl, font-semibold (Section headers, card titles)
+- **Tertiary**: text-base md:text-lg, font-medium, opacity-80 (Body text, descriptions)
+- **Quaternary**: text-sm, font-normal, opacity-60 (Labels, captions, metadata)
+
+Code/Technical elements: `font-mono` for API endpoints, code snippets.
 
 ## Spacing System
 
-Gunakan Tailwind units: **4, 6, 8, 12, 16, 20, 24, 32**
-- Component internal: p-6, gap-4
-- Section padding vertical: py-16 md:py-24 lg:py-32
-- Section padding horizontal: px-6 md:px-12 lg:px-16
-- Grid gaps: gap-6 md:gap-8
-- Between sections: space-y-16 md:space-y-24
+**Core Units**: 4, 8, 12, 16, 24, 32, 48 (generous, premium feel)
 
-## Layout Structure
+- Component padding: p-8 md:p-12
+- Section vertical: py-24 md:py-32 lg:py-48
+- Section horizontal: px-8 md:px-16
+- Grid/flex gaps: gap-8 md:gap-12
+- Between major sections: space-y-24 md:space-y-32
+- Micro-spacing (icons, badges): gap-2, space-x-3
 
-### Landing Page (Multi-Section):
+## Layout Architecture
 
-1. **Hero Section** (h-screen atau min-h-[600px]):
-   - Full-width aurora animated background
-   - Logo robot neon (kiri atas)
-   - Menu titik 3 ⋮ (kanan atas, fixed)
-   - Center: Hero text + 2 CTA buttons (Mulai Sekarang + Login)
-   - Gradient overlay untuk readability
+### Landing Page (Comprehensive Multi-Section)
 
-2. **Features Grid Section**:
-   - Container max-w-7xl
-   - Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
-   - 6 feature cards dengan glass effect
-   - Icon (neon glow) + Title + Description
+**1. Hero Section** (min-h-screen with aurora gradient background image):
+- Full-viewport immersive experience with large abstract neon aurora background image
+- Floating glass navigation bar (backdrop-blur, sticky top-0): Logo left, Menu icon (⋮) right
+- Center content: Primary headline + Tertiary subheading + dual CTAs (stacked on mobile, inline desktop)
+- Background: Layered gradient overlay for text contrast
+- Buttons on hero: Glass backdrop-blur backgrounds (no hover states needed)
 
-3. **Platform Explanation Section**:
-   - max-w-4xl centered prose
-   - Alternating layout: text-left dengan ilustrasi robot (kanan), lalu flip
-   - 4-5 sub-sections: Apa itu Aurora, Kenapa KIFZLDEV, Keamanan, Engine V1/V2, Teknologi
+**2. Features Grid** (py-32):
+- Container max-w-7xl mx-auto
+- Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3, gap-8
+- 6 feature cards: Elevated glass effect, rounded-2xl, p-8
+- Each card: Icon (52px, neon glow) + Secondary title + Tertiary description + subtle bottom gradient accent
 
-4. **CTA Section**:
-   - Full-width dengan gradient background
-   - Center-aligned text + button "Coba Sekarang - Gratis"
+**3. Platform Deep Dive** (py-32, max-w-6xl):
+- Alternating two-column layouts (60/40 split desktop, stack mobile)
+- Text column: Secondary heading + Tertiary prose + list with checkmarks
+- Visual column: Robot illustration (SVG, neon outline aesthetic)
+- 4 subsections: What is Aurora, Why KIFZLDEV, Security, Technology Stack
 
-5. **Footer Global**:
-   - Full-width, backdrop-blur, border-top neon glow
-   - "Powered by KIFZLDEV⚡🚀" centered, text-glow effect
+**4. Pricing Section** (py-32):
+- Grid: grid-cols-1 md:grid-cols-3, gap-8
+- Featured plan: scale-105, enhanced glass border glow, "Popular" badge
+- Each card: Plan name (Secondary) + price (Primary) + feature list (Tertiary) + CTA button
+- Glass container backgrounds with gradient accents
 
-### Internal Pages Layout:
+**5. FAQ Accordion** (py-24, max-w-4xl):
+- 8-10 questions in glass containers
+- Header: flex justify-between, Secondary question, chevron icon rotation animation
+- Content: Tertiary answer with smooth slide-down expansion
 
-**Header Universal** (semua pages):
-- Logo kiri, Menu ⋮ kanan, backdrop-blur sticky top
-- Height: h-16 md:h-20
+**6. Final CTA Banner** (py-24):
+- Full-width gradient overlay background
+- Center: Primary heading + Tertiary supporting text + large glass CTA button
 
-**Content Wrapper**:
-- max-w-6xl mx-auto px-6
-- min-h-screen dengan padding-bottom untuk footer
+**7. Footer** (py-16):
+- Four-column grid desktop (Company, Products, Resources, Community), stack mobile
+- Each link: Quaternary text with hover opacity transition
+- Bottom row: "Powered by KIFZLDEV ⚡🚀" center, social icons, legal links
 
-**Back Button**: Selalu kiri atas content area, glass button dengan arrow
+### Internal Pages Structure
+
+**Universal Header** (h-20, sticky):
+- Logo + breadcrumb trail (Quaternary) left
+- User avatar + notifications + menu (⋮) right
+- Glass backdrop-blur background with subtle bottom border
+
+**Dashboard Layout**:
+- Stats cards grid (grid-cols-2 lg:grid-cols-4): Glass elevated containers with icon, Primary metric, Quaternary label
+- Bot list table: Glass container, alternating row subtle backgrounds, hover highlight
+- Action buttons: Glass style with icon + text
+
+**Documentation Pages**:
+- Sidebar navigation (w-64, sticky): Nested menu tree, active state highlighting
+- Main content (max-w-4xl): Secondary headings, Tertiary body, code blocks with glass backgrounds
+- Right sidebar (w-48): Table of contents, quick links
+
+**Settings/Forms Pages**:
+- Card-based sections: Glass containers grouped by category
+- Form inputs: Glass backgrounds, rounded-lg, px-4 py-3, focus glow state
+- Toggle switches, checkboxes with glass/gradient treatments
+- Submit buttons: Full-width Primary style at bottom
 
 ## Component Library
 
-### Cards (Glass Effect):
-- backdrop-blur-xl, bg-white/10 atau bg-black/20
-- border border-white/20 atau border-purple-500/30
-- rounded-2xl, p-6 md:p-8
-- hover: scale-105 transition, glow border
+### Glass Cards (Core Building Block):
+- backdrop-blur-xl with semi-transparent backgrounds
+- Rounded-2xl corners, generous padding (p-8)
+- Subtle shadow elevation (shadow-xl with opacity)
+- Border: 1px semi-transparent with neon tint
+- Hover: Subtle scale (1.02) + enhanced glow, 200ms transition
 
-### Buttons:
-- **Primary CTA**: bg-gradient neon (purple→cyan), rounded-full, px-8 py-4, font-semibold, shadow-neon, hover:shadow-neon-lg
-- **Secondary**: glass effect, border-neon, px-6 py-3
-- **Icon Buttons**: backdrop-blur, rounded-lg, p-3, hover:bg-white/10
+### Buttons (3 Variants):
+- **Primary CTA**: Glass background, gradient border, rounded-full, px-8 py-4, font-semibold, shadow-lg
+- **Secondary**: Glass outline, rounded-lg, px-6 py-3, border glow
+- **Icon**: Square/circle glass, p-3, icon centered, hover glow
+- On hero images: Add backdrop-blur-md to button backgrounds
 
-### Menu Titik 3 (⋮):
-- Fixed top-right
-- Dropdown: backdrop-blur-2xl, border-neon, rounded-xl
-- 14+ items, hover:bg-white/10, smooth transitions
-- Dividers antar kategori menu
+### Navigation Menu (⋮ Dropdown):
+- Fixed top-right, glass icon button trigger
+- Dropdown: max-w-xs, backdrop-blur-2xl, rounded-xl, shadow-2xl
+- 18+ menu items grouped with Quaternary category labels
+- Each item: py-3 px-4, icon + text, hover glass highlight
+- Smooth slide-down animation (200ms)
 
-### Forms:
-- Input fields: backdrop-blur, border-neon, rounded-lg, px-4 py-3, focus:border-cyan-400 glow
-- Labels: text-sm uppercase tracking-wide, mb-2
-- Submit buttons: full-width primary style
+### Status Badges:
+- Inline-flex, rounded-full, px-3 py-1, text-xs font-medium
+- Dot indicator (w-2 h-2 rounded-full) + label
+- Glass background with category-specific accent glow
 
-### Accordions (FAQ, Panduan):
-- Glass container, border-neon subtle
-- Header: flex justify-between, p-4, hover:bg-white/5
-- Icon chevron dengan rotation animation
-- Content: p-4 pt-0, animate-slide-down
+### Modal/Overlay:
+- Full-screen backdrop (backdrop-blur-sm)
+- Center container: max-w-md, glass effect, rounded-2xl, p-8
+- Close button: top-right glass icon button
+- Content: Secondary heading + form/message + action buttons
 
-### Pricing Cards:
-- Grid 3 atau 4 columns pada desktop
-- Highlighted card (Popular): border-2 border-cyan-400, scale-105
-- List features dengan checkmark icons
-- CTA button per card
+## Animations & Micro-Interactions
 
-### Modal/Overlay (OTP, Validasi):
-- Full-screen backdrop-blur dengan bg-black/50
-- Center modal: glass effect, max-w-md, rounded-2xl, p-8
-- Close icon kanan atas
+**Strategic Only**:
+1. Aurora background: Slow gradient shift (30s loop) on hero
+2. Page load: Stagger fade-in for cards (100ms delays)
+3. Hover states: Scale (1.02-1.05) + glow enhancement, 200ms ease
+4. Menu: Slide-down with opacity 200ms
+5. Accordion: Smooth max-height expansion 300ms
+6. Button press: Scale (0.98) immediate feedback
+7. Loading: Shimmer overlay on glass skeletons
 
-## Page-Specific Guidelines
+**No** scroll-triggered or complex parallax effects.
 
-**Dashboard (User/Admin)**:
-- Sidebar (optional) atau top tabs untuk navigasi
-- Stats cards dalam grid (2 atau 4 columns)
-- Table untuk daftar bot: glass container, alternating row bg, hover highlight
-- Status badges: inline-flex, rounded-full, px-3 py-1, text-xs, dengan dot indicator
+## Images Strategy
 
-**Dokumentasi/Developer API**:
-- Sidebar navigation (sticky)
-- Code blocks: JetBrains Mono, bg-black/90, syntax highlighting, copy button
-- Two-column layout desktop: docs kiri, code examples kanan
+### Hero Section:
+**Large abstract neon aurora background image** - Full-width, high-res gradient composition with purple/cyan nebula effects, particle glow elements. Provides immersive premium feel.
 
-**Tentang Kami**:
-- Hero section dengan robot illustration besar
-- Timeline atau grid untuk visi/misi/tim
-- Ilustrasi robot tanpa foto orang
+### Feature/Content Sections:
+**Robot illustrations** (5-6 total) - Neon outline SVG style, floating/hovering poses, scattered across Platform Deep Dive and Features sections. Modern, geometric robot designs with glowing accents.
 
-## Animations (Minimal, Strategic)
+### Additional:
+- Abstract geometric patterns for section dividers
+- Icon library: **Heroicons** (CDN) with neon glow filters
+- No user photos - purely illustrative tech/robot aesthetic
 
-1. Aurora background: subtle gradient animation (slow, 20s loop)
-2. Hero text: fade-in-up on load
-3. Cards: hover scale + glow transition
-4. Menu dropdown: slide-down dengan opacity
-5. Page transitions: fade 200ms
-6. Loading states: skeleton screens dengan shimmer glass effect
+## Responsive Strategy
 
-NO complex scroll-triggered animations - fokus performa.
+- **Mobile** (base): Single column, stack everything, py-16 sections, px-6
+- **Tablet** (md: 768px): Two columns for grids, py-24 sections, px-12
+- **Desktop** (lg: 1024px): Three-four columns, py-32 sections, full layouts
+- **Wide** (xl: 1280px+): Max-width containers (max-w-7xl) centered
 
-## Images
+Container hierarchy:
+- Hero: w-full (edge-to-edge)
+- Features/Pricing: max-w-7xl
+- Content prose: max-w-4xl
+- Forms: max-w-2xl
 
-**Hero Section**: Large abstract neon aurora/gradient background (generative pattern)
-**Robot Illustrations**: SVG atau PNG, neon outline style, scattered across Tentang/Features sections
-**No user photos** - hanya ilustrasi robot/tech
-**Icons**: Heroicons via CDN, dengan neon glow filter
+## Accessibility Requirements
 
-## Responsive Breakpoints
+- Text contrast: Minimum WCAG AA on all glass backgrounds
+- Focus states: Outline with cyan glow (outline-2 outline-offset-2)
+- Keyboard navigation: Tab order logical, focus traps in modals
+- ARIA labels: All icon buttons, status indicators, interactive elements
+- Skip links: "Skip to content" for keyboard users
+- Semantic HTML: Proper heading hierarchy, landmarks
 
-- Mobile: base (< 768px) - single column, stacked layout
-- Tablet: md (768px+) - 2 columns untuk grids
-- Desktop: lg (1024px+) - 3-4 columns, full layouts
-- Wide: xl (1280px+) - max-width containers centered
+## Page Coverage (18+ Pages Consistent System)
 
-## Accessibility
+Landing, Login, Register, Dashboard (User/Admin), Bot Management, Create Bot, Bot Settings, API Documentation, Billing/Pricing, Support/FAQ, Terms of Service, Privacy Policy, About Us, Contact, Developer Portal, Changelog, Status Page, User Profile, Admin Panel.
 
-- Kontras tinggi untuk neon text on dark (WCAG AA minimum)
-- Focus states jelas dengan outline-cyan-400
-- Keyboard navigation untuk menu dan forms
-- aria-labels untuk icon buttons
-- Skip-to-content link
+**Every page follows**: Glass aesthetic, 4-level typography, generous spacing, smooth interactions, consistent header/footer, neon accent highlights.
 
 ---
 
-**Key Principle**: Modern, profesional, futuristik dengan neon aesthetic yang konsisten - setiap halaman harus terasa premium tapi tetap usable dan cepat.
+**Core Principle**: Sophisticated neon futurism - professional, elegant, visually striking with glassmorphism and generous spacing. Premium tech platform that feels fast, modern, and trustworthy.
