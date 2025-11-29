@@ -199,26 +199,20 @@ export default function Admin() {
         <Card className="glass neon-border w-96">
           <CardContent className="p-8">
             <h2 className="text-2xl font-display font-bold mb-6 gradient-text text-center">Admin Panel</h2>
-            <input
+            <Input
               type="password"
-              placeholder="Admin Password"
-              value={userPassword}
-              onChange={(e) => setUserPassword(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg glass border border-white/10 bg-white/5 mb-4"
+              placeholder="Admin password..."
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
               data-testid="input-admin-password"
             />
             <Button 
-              onClick={() => {
-                if (userPassword === process.env.VITE_ADMIN_PASSWORD) {
-                  setIsVerified(true);
-                } else {
-                  toast({ title: "Password salah", variant: "destructive" });
-                }
-              }}
+              onClick={handleAdminLogin}
               className="w-full bg-gradient-to-r from-purple-600 to-cyan-600"
-              data-testid="button-verify-admin"
+              disabled={isLoading}
+              data-testid="button-admin-login"
             >
-              Masuk Admin Panel
+              {isLoading ? "Verifying..." : "Login Admin"}
             </Button>
           </CardContent>
         </Card>
