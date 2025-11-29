@@ -112,11 +112,11 @@ export default function Pricing() {
     >
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         {pricingPlans.map((plan, index) => (
-          <Card 
-            key={plan.name}
-            className={`relative glass ${plan.popular ? 'neon-border-cyan ring-2 ring-cyan-500/50' : 'neon-border'} ${plan.bestValue ? 'ring-2 ring-yellow-500/50' : ''}`}
-            data-testid={`pricing-card-${index}`}
-          >
+          <div key={plan.name} className="animate-slide-up" style={{ animationDelay: `${index * 100}ms` }}>
+            <Card 
+              className={`relative glass ${plan.popular ? 'neon-border-cyan ring-2 ring-cyan-500/50 hover-glow' : 'neon-border hover-glow'} ${plan.bestValue ? 'ring-2 ring-yellow-500/50' : ''} transition-all duration-300 h-full`}
+              data-testid={`pricing-card-${index}`}
+            >
             {plan.popular && (
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                 <Badge className="bg-gradient-to-r from-cyan-500 to-cyan-600 text-white border-0 px-4">
@@ -183,6 +183,7 @@ export default function Pricing() {
               </Button>
             </CardContent>
           </Card>
+            </div>
         ))}
       </div>
 

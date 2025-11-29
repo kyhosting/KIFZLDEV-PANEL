@@ -125,13 +125,14 @@ export default function About() {
           </div>
         </section>
 
-        <section>
+        <section className="animate-slide-up">
           <h2 className="text-2xl font-display font-bold mb-8 text-center gradient-text">
             Tim Developer
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {teamMembers.map((member, index) => (
-              <Card key={member.role} className="glass neon-border card-glow" data-testid={`card-team-${index}`}>
+              <div key={member.role} className="animate-slide-up" style={{ animationDelay: `${index * 75}ms` }}>
+                <Card className="glass neon-border card-glow hover-glow transition-all duration-300 h-full" data-testid={`card-team-${index}`}>
                 <CardContent className="p-6 text-center">
                   <div className="w-20 h-20 mx-auto rounded-xl bg-gradient-to-br from-purple-500/20 to-cyan-500/20 flex items-center justify-center mb-4 border border-white/10">
                     <member.icon className="w-10 h-10 text-purple-400" />
@@ -140,6 +141,7 @@ export default function About() {
                   <p className="text-sm text-muted-foreground">{member.description}</p>
                 </CardContent>
               </Card>
+              </div>
             ))}
           </div>
           <p className="text-center text-sm text-muted-foreground mt-6">
@@ -147,15 +149,16 @@ export default function About() {
           </p>
         </section>
 
-        <section>
+        <section className="animate-slide-up" style={{ animationDelay: "200ms" }}>
           <h2 className="text-2xl font-display font-bold mb-8 text-center gradient-text">
             Teknologi yang Kami Pakai
           </h2>
           <div className="flex flex-wrap justify-center gap-3">
-            {technologies.map((tech) => (
+            {technologies.map((tech, idx) => (
               <div 
                 key={tech}
-                className="px-4 py-2 rounded-full glass neon-border text-sm font-medium"
+                className="px-4 py-2 rounded-full glass neon-border text-sm font-medium hover-glow transition-all duration-300 animate-slide-up"
+                style={{ animationDelay: `${idx * 50}ms` }}
               >
                 {tech}
               </div>

@@ -150,11 +150,11 @@ export default function Landing() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature, index) => (
-              <Card 
-                key={feature.title} 
-                className="glass neon-border card-glow group transition-all duration-300"
-                data-testid={`card-feature-${index}`}
-              >
+              <div key={feature.title} className="animate-slide-up" style={{ animationDelay: `${index * 100}ms` }}>
+                <Card 
+                  className="glass neon-border card-glow group transition-all duration-300 hover-glow h-full"
+                  data-testid={`card-feature-${index}`}
+                >
                 <CardContent className="p-6">
                   <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                     <feature.icon className="w-6 h-6 text-white" />
@@ -163,6 +163,7 @@ export default function Landing() {
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
+              </div>
             ))}
           </div>
         </div>

@@ -88,11 +88,11 @@ export default function Features() {
           <h2 className="text-2xl font-display font-bold mb-8 gradient-text">Fitur Utama</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {mainFeatures.map((feature, index) => (
-              <Card 
-                key={feature.title} 
-                className={`glass ${feature.color === 'purple' ? 'neon-border' : 'neon-border-cyan'} card-glow`}
-                data-testid={`card-main-feature-${index}`}
-              >
+              <div key={feature.title} className="animate-slide-up" style={{ animationDelay: `${index * 75}ms` }}>
+                <Card 
+                  className={`glass ${feature.color === 'purple' ? 'neon-border' : 'neon-border-cyan'} card-glow hover-glow transition-all duration-300 h-full`}
+                  data-testid={`card-main-feature-${index}`}
+                >
                 <CardContent className="p-6">
                   <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${feature.color === 'purple' ? 'from-purple-500 to-purple-600' : 'from-cyan-500 to-cyan-600'} flex items-center justify-center mb-4`}>
                     <feature.icon className="w-6 h-6 text-white" />
@@ -111,6 +111,7 @@ export default function Features() {
                   </div>
                 </CardContent>
               </Card>
+              </div>
             ))}
           </div>
         </section>
@@ -119,7 +120,8 @@ export default function Features() {
           <h2 className="text-2xl font-display font-bold mb-8 gradient-text">Fitur Teknis</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {technicalFeatures.map((feature, index) => (
-              <Card key={feature.title} className="glass neon-border" data-testid={`card-tech-feature-${index}`}>
+              <div key={feature.title} className="animate-slide-up" style={{ animationDelay: `${index * 50}ms` }}>
+                <Card className="glass neon-border hover-glow transition-all duration-300 h-full" data-testid={`card-tech-feature-${index}`}>
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3 mb-2">
                     <feature.icon className="w-5 h-5 text-purple-400" />
@@ -128,6 +130,7 @@ export default function Features() {
                   <p className="text-xs text-muted-foreground">{feature.desc}</p>
                 </CardContent>
               </Card>
+              </div>
             ))}
           </div>
         </section>
