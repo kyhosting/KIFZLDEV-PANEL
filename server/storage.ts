@@ -1,8 +1,9 @@
 import { 
-  users, bots, payments, securityLogs, adminMessages, contactSubmissions,
+  users, bots, payments, securityLogs, adminMessages, contactSubmissions, affiliates, botMetrics, backups,
   type User, type UpsertUser, type Bot, type InsertBot, 
   type Payment, type InsertPayment, type SecurityLog, type InsertSecurityLog,
-  type AdminMessage, type InsertAdminMessage, type ContactSubmission, type InsertContactSubmission
+  type AdminMessage, type InsertAdminMessage, type ContactSubmission, type InsertContactSubmission,
+  type Affiliate, type InsertAffiliate, type BotMetric, type InsertBotMetric, type Backup, type InsertBackup
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -41,6 +42,23 @@ export interface IStorage {
   // Contact submission operations
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
   getContactSubmissions(): Promise<ContactSubmission[]>;
+
+  // Affiliate operations
+  getAffiliateByUserId(userId: string): Promise<Affiliate | undefined>;
+  createAffiliate(affiliate: InsertAffiliate): Promise<Affiliate>;
+  updateAffiliate(id: string, data: Partial<Affiliate>): Promise<Affiliate | undefined>;
+  getAffiliateByReferralCode(code: string): Promise<Affiliate | undefined>;
+
+  // Bot metrics operations
+  createBotMetric(metric: InsertBotMetric): Promise<BotMetric>;
+  getBotMetrics(botId: string, limit?: number): Promise<BotMetric[]>;
+  getLatestBotMetric(botId: string): Promise<BotMetric | undefined>;
+
+  // Backup operations
+  createBackup(backup: InsertBackup): Promise<Backup>;
+  getBackupsByUserId(userId: string): Promise<Backup[]>;
+  getBackupsByBotId(botId: string): Promise<Backup[]>;
+  updateBackup(id: string, data: Partial<Backup>): Promise<Backup | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -175,6 +193,69 @@ export class DatabaseStorage implements IStorage {
 
   async getContactSubmissions(): Promise<ContactSubmission[]> {
     return await db.select().from(contactSubmissions).orderBy(desc(contactSubmissions.createdAt));
+  }
+
+  // Affiliate operations
+  async getAffiliateByUserId(userId: string): Promise<Affiliate | undefined> {
+    const [affiliate] = await db.select().from(affiliates).where(eq(affiliates.userId, userId));
+    return affiliate;
+  }
+
+  async createAffiliate(affiliate: InsertAffiliate): Promise<Affiliate> {
+    const [newAffiliate] = await db.insert(affiliates).values(affiliate).returning();
+    return newAffiliate;
+  }
+
+  async updateAffiliate(id: string, data: Partial<Affiliate>): Promise<Affiliate | undefined> {
+    const [affiliate] = await db
+      .update(affiliates)
+      .set(data)
+      .where(eq(affiliates.id, id))
+      .returning();
+    return affiliate;
+  }
+
+  async getAffiliateByReferralCode(code: string): Promise<Affiliate | undefined> {
+    const [affiliate] = await db.select().from(affiliates).where(eq(affiliates.referralCode, code));
+    return affiliate;
+  }
+
+  // Bot metrics operations
+  async createBotMetric(metric: InsertBotMetric): Promise<BotMetric> {
+    const [newMetric] = await db.insert(botMetrics).values(metric).returning();
+    return newMetric;
+  }
+
+  async getBotMetrics(botId: string, limit: number = 100): Promise<BotMetric[]> {
+    return await db.select().from(botMetrics).where(eq(botMetrics.botId, botId)).orderBy(desc(botMetrics.timestamp)).limit(limit);
+  }
+
+  async getLatestBotMetric(botId: string): Promise<BotMetric | undefined> {
+    const [metric] = await db.select().from(botMetrics).where(eq(botMetrics.botId, botId)).orderBy(desc(botMetrics.timestamp)).limit(1);
+    return metric;
+  }
+
+  // Backup operations
+  async createBackup(backup: InsertBackup): Promise<Backup> {
+    const [newBackup] = await db.insert(backups).values(backup).returning();
+    return newBackup;
+  }
+
+  async getBackupsByUserId(userId: string): Promise<Backup[]> {
+    return await db.select().from(backups).where(eq(backups.userId, userId)).orderBy(desc(backups.createdAt));
+  }
+
+  async getBackupsByBotId(botId: string): Promise<Backup[]> {
+    return await db.select().from(backups).where(eq(backups.botId, botId)).orderBy(desc(backups.createdAt));
+  }
+
+  async updateBackup(id: string, data: Partial<Backup>): Promise<Backup | undefined> {
+    const [backup] = await db
+      .update(backups)
+      .set(data)
+      .where(eq(backups.id, id))
+      .returning();
+    return backup;
   }
 }
 
